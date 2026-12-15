@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>4歲視覺追視 × 5個一行20內加減數 × 照相機記憶</title>
+<style>
+  :root {
+    --bg: #FFF9C4;
+    --bar: #FFCA28;
+    --subbar: #FFF59D;
+    --blue: #1565C0;
+    --green: #00C853;
+    --orange: #FF9800;
+    --purple: #7E57C2;
+    --red: #E53935;
+    --text: #37474F;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    margin: 0;
+    font-family: "PingFang TC", "Microsoft JhengHei", "Comic Sans MS", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+  }
+  .top-bar {
+    width: 100%;
+    background: var(--bar);
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+  }
+  .ctrl-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .ctrl-label { font-weight: bold; font-size: 13px; color: #3E2723; }
+  button, input { font-family: inherit; }
+
+  .pill-btn {
+    border: 2px solid #FFB300;
+    background: #FFF8E1;
+    color: #212121;
+    font-weight: bold;
+    padding: 6px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .pill-btn.active { background: #4FC3F7; border-color: #0288D1; color: #000; }
+  .pill-btn.mode-active { background: #E65100; border-color: #BF360C; color: #FFF; }
+
+  .time-input {
+    width: 52px;
+    padding: 4px;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+    border: 2px solid #FFB300;
+    border-radius: 10px;
+    background: #FFF;
+  }
+  .action-btn {
+    border: none;
+    border-radius: 12px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #FFF;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+  }
+  .action-btn:active { transform: translateY(2px); box-shadow: none; }
+  .btn-start { background: #00C853; }
+  .btn-pause { background: #FB8C00; }
+  .btn-replay { background: #0288D1; }
+  .btn-again { background: #8E24AA; }
+  .btn-photos { background: #3949AB; }
+
+  .sub-bar {
+    width: 100%;
+    background: var(--subbar);
+    padding: 6px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #5D4037;
+  }
+  .stars-badge { color: #E65100; font-size: 16px; }
+
+  .prompt-banner {
+    margin: 10px 10px 6px;
+    font-size: clamp(19px, 2.8vw, 26px);
+    font-weight: bold;
+    color: var(--blue);
+    text-align: center;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .target-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #FFF;
+    border: 3px solid #FF9800;
+    border-radius: 14px;
+    padding: 2px 12px;
+    color: #D84315;
+  }
+  .target-badge svg, .target-badge img { width: 32px; height: 32px; object-fit: contain; }
+
+  .stage-wrapper {
+    width: 96%;
+    max-width: 960px;
+    background: #FFFFFF;
+    border: 5px solid #4FC3F7;
+    border-radius: 22px;
+    padding: 14px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+    position: relative;
+  }
+
+  /* 5個為一行 (5 Columns) */
+  .grid-5 {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+  }
+
+  /* 眼球追視專用的左右起點／終點路軌列 */
+  .tracking-row-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 6px 8px;
+    border-radius: 16px;
+  }
+  .tracking-row-wrap:last-child { margin-bottom: 0; }
+  .row-tint-0 { background: #FFFDE7; border: 2px solid #FFF59D; }
+  .row-tint-1 { background: #E1F5FE; border: 2px solid #B3E5FC; }
+  .row-tint-2 { background: #F3E5F5; border: 2px solid #E1BEE7; }
+  .row-tint-3 { background: #E8F5E9; border: 2px solid #C8E6C9; }
+
+  .anchor-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFF;
+    font-size: 12px;
+    font-weight: bold;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .dot-start { background: #00C853; } /* 綠色起點 */
+  .dot-end { background: #E53935; }   /* 紅色終點 */
+
+  .tracking-row-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+
+  /* 十格陣分隔線 (第2行與第3行之間 = 10格分界) */
+  .ten-frame-divider {
+    grid-column: 1 / -1;
+    height: 6px;
+    background: repeating-linear-gradient(90deg, #FF9800 0, #FF9800 14px, transparent 14px, transparent 22px);
+    border-radius: 4px;
+    margin: 2px 0;
+  }
+
+  .cell {
+    aspect-ratio: 1 / 1;
+    background: #FAFAFA;
+    border: 3px solid #CFD8DC;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    overflow: hidden;
+    position: relative;
+    transition: transform 0.12s, border-color 0.15s, background 0.15s;
+  }
+  .cell.clickable { cursor: pointer; }
+  .cell.clickable:hover { transform: scale(1.03); border-color: #29B6F6; }
+  .cell.selected { background: #E1F5FE; border-color: #0288D1; border-width: 5px; }
+  .cell.highlight { background: #E8F5E9; border-color: #00C853; border-width: 5px; }
+  .cell.wrong-shake { background: #FFEBEE; border-color: #E53935; border-width: 5px; }
+  .cell.missing { background: #FFF3E0; border: 4px dashed #FF9800; }
+  .cell.facedown { background: linear-gradient(135deg, #4FC3F7, #0288D1); border-color: #01579B; }
+  .cell.found-target { background: #C8E6C9; border-color: #2E7D32; border-width: 4px; }
+  .cell.math-slot-empty { background: #F5F5F5; border: 3px dashed #B0BEC5; }
+  .cell.math-slot-active-hint { background: #FFF8E1; border: 3px dashed #FFB300; cursor: pointer; }
+
+  .cell img, .cell svg {
+    width: 74%;
+    height: 74%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+  .cell-label {
+    font-size: 11px;
+    font-weight: bold;
+    margin-top: 2px;
+    color: #455A64;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 95%;
+    pointer-events: none;
+  }
+  .cell-num-badge {
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    font-size: 11px;
+    font-weight: bold;
+    color: #90A4AE;
+    pointer-events: none;
+  }
+  .found-check {
+    position: absolute;
+    top: 3px;
+    right: 5px;
+    background: #00C853;
+    color: #FFF;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+  }
+  .q-mark { font-size: clamp(30px, 4.5vw, 52px); font-weight: bold; color: #FF9800; pointer-events: none; }
+  .card-back-star { font-size: clamp(28px, 4vw, 48px); color: #FFF59D; pointer-events: none; }
+
+  /* 數學算式橫幅 */
+  .math-equation-box {
+    background: #E3F2FD;
+    border: 3px solid #2196F3;
+    border-radius: 16px;
+    padding: 8px 20px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: clamp(22px, 3.5vw, 32px);
+    font-weight: bold;
+    color: #0D47A1;
+  }
+  .math-op-btn {
+    padding: 5px 12px;
+    border-radius: 10px;
+    border: 2px solid #1976D2;
+    background: #FFF;
+    color: #1565C0;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .math-op-btn.active { background: #1976D2; color: #FFF; }
+
+  .overlay-screen {
+    position: absolute;
+    inset: 0;
+    border-radius: 17px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    z-index: 10;
+    padding: 20px;
+  }
+  .curtain-overlay { background: #7E57C2; color: #FFF; }
+  .pause-overlay { background: rgba(38, 50, 56, 0.92); color: #FFF; }
+  .hidden { display: none !important; }
+
+  /* 下方大按鈕選擇區 (數字答案 / 消失物品) */
+  .choices-area {
+    width: 96%;
+    max-width: 860px;
+    margin: 12px auto 22px;
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .choice-card {
+    min-width: 140px;
+    background: #FFFFFF;
+    border: 4px solid #FFB300;
+    border-radius: 20px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.1);
+    transition: transform 0.12s;
+  }
+  .choice-card:hover { transform: scale(1.05); }
+  .choice-card.correct { border-color: #00C853; background: #E8F5E9; }
+  .choice-card.wrong { border-color: #E53935; background: #FFEBEE; }
+  .choice-card img, .choice-card svg { width: 96px; height: 90px; object-fit: contain; }
+  .choice-title { margin-top: 6px; font-size: 16px; font-weight: bold; }
+  .choice-big-num { font-size: 38px; font-weight: bold; color: #1565C0; line-height: 1.1; }
+  .choice-sub-hint { font-size: 12px; color: #607D8B; font-weight: bold; margin-top: 4px; }
+
+  /* 相片與 GitHub 視窗 */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+  .modal {
+    background: #FFF;
+    border-radius: 20px;
+    max-width: 520px;
+    width: 100%;
+    padding: 22px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+  .modal h2 { margin-top: 0; color: #1565C0; }
+  .modal label { display: block; font-weight: bold; margin: 10px 0 4px; font-size: 13px; }
+  .modal input[type="text"], .modal input[type="password"] {
+    width: 100%;
+    padding: 8px 10px;
+    border: 2px solid #CFD8DC;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .modal-row { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .status-msg { margin-top: 10px; font-size: 13px; font-weight: bold; color: #2E7D32; }
+</style>
+</head>
+<body>
+
+  <!-- 頂部控制列 -->
+  <div class="top-bar">
+    <!-- 四大遊戲模式切換 -->
+    <div class="ctrl-group">
+      <span class="ctrl-label">模式:</span>
+      <button class="pill-btn mode-active" data-mode="tracking">👀 眼球追視尋寶</button>
+      <button class="pill-btn" data-mode="math">🧮 5個一行加減數</button>
+      <button class="pill-btn" data-mode="samesame">👯 找兩個一樣</button>
+      <button class="pill-btn" data-mode="missing">🔍 少了哪一個</button>
+    </div>
+
+    <!-- 行數選擇 (固定 5 個為一行) -->
+    <div class="ctrl-group" id="gridSelectorGroup">
+      <span class="ctrl-label">網格(5個/行):</span>
+      <button class="pill-btn" data-rows="1">1×5 (5)</button>
+      <button class="pill-btn active" data-rows="2">2×5 (10)</button>
+      <button class="pill-btn" data-rows="3">3×5 (15)</button>
+      <button class="pill-btn" data-rows="4">4×5 (20)</button>
+    </div>
+
+    <!-- 觀看秒數 (記憶模式用) -->
+    <div class="ctrl-group" id="viewTimeGroup">
+      <span class="ctrl-label">看圖(秒):</span>
+      <input type="number" id="viewSecInput" class="time-input" value="4" min="1" max="30" />
+    </div>
+
+    <!-- 開始 / 暫停 / 重玩同題 / 下一題 / 相片 -->
+    <div class="ctrl-group">
+      <button id="btnStart" class="action-btn btn-start">▶ 開始</button>
+      <button id="btnPause" class="action-btn btn-pause">⏸ 暫停</button>
+      <button id="btnReplaySame" class="action-btn btn-replay">🔁 重玩同題</button>
+      <button id="btnAgain" class="action-btn btn-again">✨ 下一題</button>
+      <button id="btnOpenPhotos" class="action-btn btn-photos">🖼️ 相片/GitHub</button>
+    </div>
+  </div>
+
+  <!-- 狀態與選項列 -->
+  <div class="sub-bar">
+    <span id="photoSourceInfo">圖庫：內建清晰圖案 (10) + 0 張自訂相片</span>
+    <span id="modeSubControls"></span>
+    <span class="stars-badge" id="starsDisplay">★ 星星: 0 | 第 1 關</span>
+  </div>
+
+  <!-- 題目提示橫幅 -->
+  <div class="prompt-banner" id="promptBanner">請從左至右、逐行找出目標！</div>
+
+  <!-- 5個一行主舞台 -->
+  <div class="stage-wrapper">
+    <div id="mathEquationBar" class="math-equation-box hidden"></div>
+    <div id="boardContainer"></div>
+
+    <!-- 魔法布幕 -->
+    <div class="overlay-screen curtain-overlay hidden" id="curtainOverlay">
+      <div style="font-size: 34px; font-weight: bold; color: #FFF59D;">✨ 變變變！ ✨</div>
+      <div style="font-size: 20px; margin-top: 10px;" id="curtainSubText">請找出答案！</div>
+    </div>
+
+    <!-- 暫停畫面 -->
+    <div class="overlay-screen pause-overlay hidden" id="pauseOverlay">
+      <div style="font-size: 36px; font-weight: bold; color: #FFCA28;">⏸ 遊戲暫停中</div>
+      <div style="font-size: 18px; margin: 10px 0 18px;">按「▶ 繼續」就可以接著玩！</div>
+      <button class="action-btn btn-start" style="font-size: 18px; padding: 10px 24px;" onclick="resumeGame()">▶ 繼續遊戲</button>
+    </div>
+  </div>
+
+  <!-- 下方大選擇卡區域 -->
+  <div class="choices-area" id="choicesArea"></div>
+
+  <!-- 相片資料夾與 GitHub Token 同步視窗 -->
+  <div class="modal-backdrop hidden" id="photoModal">
+    <div class="modal">
+      <h2>🖼️ 加入自訂相片 (資料夾或 GitHub Token)</h2>
+      <p style="font-size: 13px; color: #555; margin-top: -6px;">
+        可從電腦資料夾選取相片，或直接輸入 GitHub Token 從倉庫讀取／儲存相片。
+      </p>
+
+      <label>方法 1：從本機加入相片或整個資料夾</label>
+      <div class="modal-row">
+        <input type="file" id="localFileInput" accept="image/*" multiple style="display:none" />
+        <input type="file" id="localFolderInput" webkitdirectory directory multiple style="display:none" />
+        <button class="action-btn btn-start" onclick="document.getElementById('localFileInput').click()">+ 加入相片</button>
+        <button class="action-btn btn-replay" onclick="document.getElementById('localFolderInput').click()">📁 選擇資料夾</button>
+        <button class="action-btn" style="background:#78909C" onclick="clearCustomPhotos()">清除自訂相片</button>
+      </div>
+
+      <hr style="margin: 16px 0; border: none; border-top: 1px solid #EEE;" />
+
+      <label>方法 2：GitHub Token 雲端同步（選填）</label>
+      <input type="password" id="ghTokenInput" placeholder="GitHub Token (ghp_...)" />
+      <div class="modal-row" style="margin-top: 8px;">
+        <input type="text" id="ghRepoInput" placeholder="owner/repo (GitHub Pages 會自動偵測)" style="flex: 2;" />
+        <input type="text" id="ghFolderInput" value="photos" placeholder="資料夾名稱" style="flex: 1;" />
+      </div>
+      <div class="modal-row">
+        <button class="action-btn btn-photos" onclick="loadFromGitHub()">⬇️ 從 GitHub 讀取相片</button>
+        <button class="action-btn btn-again" onclick="uploadSelectedToGitHub()">⬆️ 上傳本機相片到 GitHub</button>
+      </div>
+
+      <div class="status-msg" id="modalStatus"></div>
+
+      <div style="text-align: right; margin-top: 16px;">
+        <button class="action-btn" style="background:#37474F" onclick="closePhotoModal()">完成並關閉</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// 清晰高對比內建圖案 (適合4歲幼兒視覺辨識)
+const BUILTIN_SVGS = {
+  "乳牛": `<svg viewBox="0 0 120 120"><ellipse cx="24" cy="42" rx="16" ry="10" fill="#FFF" stroke="#222" stroke-width="4"/><ellipse cx="96" cy="42" rx="16" ry="10" fill="#FFF" stroke="#222" stroke-width="4"/><polygon points="34,32 42,10 50,28" fill="#FFD54F" stroke="#222" stroke-width="4"/><polygon points="86,32 78,10 70,28" fill="#FFD54F" stroke="#222" stroke-width="4"/><circle cx="60" cy="60" r="38" fill="#FFF" stroke="#222" stroke-width="4"/><circle cx="44" cy="42" r="12" fill="#222"/><ellipse cx="60" cy="76" rx="30" ry="20" fill="#F48FB1" stroke="#222" stroke-width="4"/><circle cx="48" cy="76" r="4" fill="#880E4F"/><circle cx="72" cy="76" r="4" fill="#880E4F"/><circle cx="46" cy="52" r="5" fill="#222"/><circle cx="74" cy="52" r="5" fill="#222"/></svg>`,
+  "汽車": `<svg viewBox="0 0 120 120"><polygon points="28,58 40,30 80,30 92,58" fill="#E53935" stroke="#222" stroke-width="4"/><polygon points="36,56 44,36 58,36 58,56" fill="#B3E5FC" stroke="#222" stroke-width="2"/><polygon points="62,56 62,36 76,36 84,56" fill="#B3E5FC" stroke="#222" stroke-width="2"/><rect x="12" y="56" width="96" height="28" rx="8" fill="#F44336" stroke="#222" stroke-width="4"/><circle cx="34" cy="86" r="14" fill="#263238" stroke="#000" stroke-width="4"/><circle cx="34" cy="86" r="6" fill="#CFD8DC"/><circle cx="86" cy="86" r="14" fill="#263238" stroke="#000" stroke-width="4"/><circle cx="86" cy="86" r="6" fill="#CFD8DC"/></svg>`,
+  "太陽": `<svg viewBox="0 0 120 120"><g stroke="#FF9800" stroke-width="6" stroke-linecap="round"><line x1="60" y1="8" x2="60" y2="24"/><line x1="60" y1="96" x2="60" y2="112"/><line x1="8" y1="60" x2="24" y2="60"/><line x1="96" y1="60" x2="112" y2="60"/><line x1="23" y1="23" x2="35" y2="35"/><line x1="85" y1="85" x2="97" y2="97"/><line x1="97" y1="23" x2="85" y2="35"/><line x1="35" y1="85" x2="23" y2="97"/></g><circle cx="60" cy="60" r="30" fill="#FFEB3B" stroke="#F57C00" stroke-width="4"/><circle cx="50" cy="54" r="4" fill="#4E342E"/><circle cx="70" cy="54" r="4" fill="#4E342E"/><path d="M48 66 Q60 78 72 66" fill="none" stroke="#4E342E" stroke-width="4" stroke-linecap="round"/></svg>`,
+  "大樹": `<svg viewBox="0 0 120 120"><rect x="48" y="68" width="24" height="42" fill="#795548" stroke="#222" stroke-width="4"/><circle cx="40" cy="56" r="24" fill="#43A047" stroke="#1B5E20" stroke-width="4"/><circle cx="80" cy="56" r="24" fill="#43A047" stroke="#1B5E20" stroke-width="4"/><circle cx="60" cy="36" r="28" fill="#4CAF50" stroke="#1B5E20" stroke-width="4"/></svg>`,
+  "房子": `<svg viewBox="0 0 120 120"><rect x="24" y="54" width="72" height="54" fill="#FFF59D" stroke="#222" stroke-width="4"/><polygon points="14,56 60,16 106,56" fill="#E53935" stroke="#222" stroke-width="4"/><rect x="50" y="74" width="20" height="34" fill="#6D4C41" stroke="#222" stroke-width="4"/><rect x="32" y="64" width="14" height="14" fill="#81D4FA" stroke="#222" stroke-width="2"/><rect x="74" y="64" width="14" height="14" fill="#81D4FA" stroke="#222" stroke-width="2"/></svg>`,
+  "帆船": `<svg viewBox="0 0 120 120"><line x1="58" y1="16" x2="58" y2="76" stroke="#4E342E" stroke-width="5"/><polygon points="60,18 102,70 60,70" fill="#FF7043" stroke="#222" stroke-width="4"/><polygon points="16,74 104,74 88,102 32,102" fill="#1E88E5" stroke="#222" stroke-width="4"/></svg>`,
+  "星星": `<svg viewBox="0 0 120 120"><polygon points="60,10 74,44 110,46 82,70 91,106 60,86 29,106 38,70 10,46 46,44" fill="#FFD600" stroke="#F57F17" stroke-width="4"/></svg>`,
+  "小魚": `<svg viewBox="0 0 120 120"><polygon points="32,60 10,36 10,84" fill="#FF9800" stroke="#222" stroke-width="4"/><ellipse cx="66" cy="60" rx="40" ry="26" fill="#29B6F6" stroke="#222" stroke-width="4"/><circle cx="84" cy="52" r="6" fill="#FFF" stroke="#222" stroke-width="2"/><circle cx="86" cy="52" r="3" fill="#000"/></svg>`,
+  "紅蘋果": `<svg viewBox="0 0 120 120"><line x1="60" y1="32" x2="66" y2="14" stroke="#4E342E" stroke-width="5"/><ellipse cx="76" cy="22" rx="14" ry="8" fill="#43A047" stroke="#1B5E20" stroke-width="2"/><circle cx="60" cy="68" r="36" fill="#E53935" stroke="#222" stroke-width="4"/></svg>`,
+  "青蘋果": `<svg viewBox="0 0 120 120"><line x1="60" y1="32" x2="66" y2="14" stroke="#4E342E" stroke-width="5"/><ellipse cx="76" cy="22" rx="14" ry="8" fill="#2E7D32" stroke="#1B5E20" stroke-width="2"/><circle cx="60" cy="68" r="36" fill="#7CB342" stroke="#222" stroke-width="4"/></svg>`,
+  "花朵": `<svg viewBox="0 0 120 120"><line x1="60" y1="54" x2="60" y2="112" stroke="#2E7D32" stroke-width="6"/><circle cx="60" cy="26" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="82" cy="40" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="82" cy="64" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="60" cy="76" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="38" cy="64" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="38" cy="40" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="60" cy="51" r="16" fill="#FFEB3B" stroke="#F57F17" stroke-width="4"/></svg>`
+};
+
+const COLS = 5; // 固定 5 個為一行
+let gameMode = "tracking"; // "tracking" | "math" | "samesame" | "missing"
+let rows = 2;              // 預設 2x5 (10格)
+let stars = 0;
+let roundNum = 1;
+let customPhotos = [];
+
+// 通用狀態
+let phase = "idle"; // "idle" | "viewing" | "curtain" | "guessing" | "celebrating"
+let isPaused = false;
+let remainingMs = 0;
+let tickInterval = null;
+let curtainTimeout = null;
+let nextRoundTimeout = null;
+
+// 1. 眼球追視尋寶狀態
+let trackingSlots = [];
+let trackingTarget = null;
+let trackingExpectedIndices = []; // 必須依照由左至右、由上至下順序找到的索引
+let trackingFoundIndices = [];
+let strictLeftToRight = true;
+
+// 2. 20以內加減數十格陣狀態
+let mathOp = "add"; // "add" | "sub" | "mix"
+let currentMathProblem = null; // { type: 'add'|'sub', a, b, ans, placedCount }
+
+// 3. 瞬間記憶狀態 (Same-Same & Missing-One)
+let currentSlots = [];
+let pairIndices = [];
+let pairItem = null;
+let selectedIndices = [];
+let hideCardsInSameSame = true;
+let missingIndex = -1;
+let missingItem = null;
+let currentChoices = [];
+
+// DOM 參照
+const boardContainer = document.getElementById("boardContainer");
+const mathEquationBar = document.getElementById("mathEquationBar");
+const choicesArea = document.getElementById("choicesArea");
+const promptBanner = document.getElementById("promptBanner");
+const curtainOverlay = document.getElementById("curtainOverlay");
+const curtainSubText = document.getElementById("curtainSubText");
+const pauseOverlay = document.getElementById("pauseOverlay");
+const starsDisplay = document.getElementById("starsDisplay");
+const photoSourceInfo = document.getElementById("photoSourceInfo");
+const modeSubControls = document.getElementById("modeSubControls");
+const gridSelectorGroup = document.getElementById("gridSelectorGroup");
+const viewTimeGroup = document.getElementById("viewTimeGroup");
+const viewSecInput = document.getElementById("viewSecInput");
+
+// 自動偵測 GitHub Repo
+(function autoDetectRepo() {
+  const host = window.location.hostname;
+  if (host.endsWith(".github.io")) {
+    const owner = host.split(".")[0];
+    const pathParts = window.location.pathname.split("/").filter(Boolean);
+    if (pathParts.length > 0) {
+      document.getElementById("ghRepoInput").value = `${owner}/${pathParts[0]}`;
+    }
+  }
+  const savedToken = localStorage.getItem("kids_mem_gh_token");
+  if (savedToken) document.getElementById("ghTokenInput").value = savedToken;
+})();
+
+// 模式切換按鈕
+document.querySelectorAll("[data-mode]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-mode]").forEach(b => b.classList.remove("mode-active"));
+    btn.classList.add("mode-active");
+    gameMode = btn.dataset.mode;
+    syncModeUI();
+    generateNewPattern();
+  });
+});
+
+// 行數切換按鈕 (5個為一行)
+document.querySelectorAll("[data-rows]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-rows]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    rows = parseInt(btn.dataset.rows, 10);
+    generateNewPattern();
+  });
+});
+
+// 播放控制按鈕
+document.getElementById("btnStart").addEventListener("click", () => {
+  if (isPaused) {
+    resumeGame();
+  } else if (phase === "idle" || phase === "celebrating") {
+    generateNewPattern();
+  } else {
+    replaySamePattern();
+  }
+});
+
+document.getElementById("btnPause").addEventListener("click", () => {
+  if (phase === "idle" || isPaused) return;
+  isPaused = true;
+  clearTimers();
+  pauseOverlay.classList.remove("hidden");
+  promptBanner.textContent = "遊戲已暫停";
+});
+
+document.getElementById("btnReplaySame").addEventListener("click", () => {
+  replaySamePattern();
+});
+
+document.getElementById("btnAgain").addEventListener("click", () => {
+  generateNewPattern();
+});
+
+function clearTimers() {
+  clearInterval(tickInterval);
+  clearTimeout(curtainTimeout);
+  clearTimeout(nextRoundTimeout);
+}
+
+function resumeGame() {
+  if (!isPaused) return;
+  isPaused = false;
+  pauseOverlay.classList.add("hidden");
+  if (phase === "viewing") {
+    startViewingCountdown(remainingMs);
+  } else if (phase === "curtain") {
+    runCurtainPhase();
+  } else {
+    restoreActivePrompt();
+  }
+}
+
+function syncModeUI() {
+  // 數學模式固定使用 4x5 = 20格十格陣；其他模式可自由選 1x5 ~ 4x5
+  gridSelectorGroup.style.display = gameMode === "math" ? "none" : "flex";
+  viewTimeGroup.style.display = (gameMode === "samesame" || gameMode === "missing") ? "flex" : "none";
+  mathEquationBar.classList.toggle("hidden", gameMode !== "math");
+
+  if (gameMode === "tracking") {
+    modeSubControls.innerHTML = `
+      <label style="cursor:pointer; display:flex; align-items:center; gap:5px;">
+        <input type="checkbox" id="chkStrictOrder" ${strictLeftToRight ? "checked" : ""} />
+        嚴格順序（必須由上至下、左至右找，防跳字跳行）
+      </label>`;
+    document.getElementById("chkStrictOrder").addEventListener("change", e => {
+      strictLeftToRight = e.target.checked;
+    });
+  } else if (gameMode === "math") {
+    modeSubControls.innerHTML = `
+      <span>十格陣練習：</span>
+      <button class="math-op-btn ${mathOp === "add" ? "active" : ""}" onclick="setMathOp('add')">➕ 20內加法 (湊十)</button>
+      <button class="math-op-btn ${mathOp === "sub" ? "active" : ""}" onclick="setMathOp('sub')">➖ 20內減法 (破十)</button>
+      <button class="math-op-btn ${mathOp === "mix" ? "active" : ""}" onclick="setMathOp('mix')">🔀 加減混合</button>`;
+  } else if (gameMode === "samesame") {
+    modeSubControls.innerHTML = `
+      <label style="cursor:pointer; display:flex; align-items:center; gap:5px;">
+        <input type="checkbox" id="chkHideCards" ${hideCardsInSameSame ? "checked" : ""} />
+        倒數後蓋起卡片（訓練照相機記憶）
+      </label>`;
+    document.getElementById("chkHideCards").addEventListener("change", e => {
+      hideCardsInSameSame = e.target.checked;
+    });
+  } else {
+    modeSubControls.innerHTML = `<span>看清楚所有格子，找出哪一個不見了！</span>`;
+  }
+}
+
+function setMathOp(op) {
+  mathOp = op;
+  syncModeUI();
+  generateNewPattern();
+}
+
+function getPool() {
+  const pool = customPhotos.map(p => ({ kind: "photo", name: p.name, src: p.src }));
+  Object.keys(BUILTIN_SVGS).forEach(name => {
+    pool.push({ kind: "svg", name });
+  });
+  return pool;
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function renderItemVisual(item) {
+  if (item.kind === "photo") {
+    return `<img src="${item.src}" alt="${item.name}" />`;
+  }
+  return BUILTIN_SVGS[item.name] || BUILTIN_SVGS["星星"];
+}
+
+// ============================================================================
+// 主流程：產生新題目 / 重玩同一題
+// ============================================================================
+function generateNewPattern() {
+  clearTimers();
+  isPaused = false;
+  pauseOverlay.classList.add("hidden");
+  curtainOverlay.classList.add("hidden");
+  choicesArea.innerHTML = "";
+
+  if (gameMode === "tracking") {
+    setupTrackingProblem();
+  } else if (gameMode === "math") {
+    setupMathProblem();
+  } else {
+    setupMemoryProblem();
+  }
+}
+
+function replaySamePattern() {
+  clearTimers();
+  isPaused = false;
+  pauseOverlay.classList.add("hidden");
+  curtainOverlay.classList.add("hidden");
+  choicesArea.innerHTML = "";
+
+  if (gameMode === "tracking") {
+    if (trackingSlots.length === 0) return generateNewPattern();
+    trackingFoundIndices = [];
+    phase = "guessing";
+    renderTrackingBoard();
+    restoreActivePrompt();
+  } else if (gameMode === "math") {
+    if (!currentMathProblem) return generateNewPattern();
+    currentMathProblem.placedCount = 0;
+    phase = "guessing";
+    renderMathBoard();
+    restoreActivePrompt();
+  } else {
+    if (currentSlots.length === 0) return generateNewPattern();
+    startMemoryViewingPhase();
+  }
+}
+
+function restoreActivePrompt() {
+  if (gameMode === "tracking") {
+    const leftCount = trackingExpectedIndices.length - trackingFoundIndices.length;
+    promptBanner.style.color = "#1565C0";
+    promptBanner.innerHTML = `綠點開始 ➔ 紅點結束！請由左至右找出全部 <span class="target-badge">${renderItemVisual(trackingTarget)} ${trackingTarget.name}</span>（還差 ${leftCount} 個）`;
+  } else if (gameMode === "math") {
+    const p = currentMathProblem;
+    promptBanner.style.color = "#1565C0";
+    if (p.type === "add") {
+      const rem = p.b - p.placedCount;
+      promptBanner.textContent = rem > 0
+        ? `先點格子放進 ${rem} 個青蘋果（湊滿一行5個、兩行10個！）`
+        : `數一數！滿一行是5、滿兩行是10，一共有多少個？`;
+    } else {
+      const rem = p.b - p.placedCount;
+      promptBanner.textContent = rem > 0
+        ? `請從最後面點走 ${rem} 個蘋果！`
+        : `拿走了 ${p.b} 個，還剩下多少個？請在下方點答案！`;
+    }
+  } else if (gameMode === "samesame") {
+    promptBanner.style.color = "#D84315";
+    promptBanner.textContent = selectedIndices.length === 0
+      ? "請點選第 1 張相同的卡片！"
+      : "再點選第 2 張一模一樣的卡片！";
+  } else {
+    promptBanner.style.color = "#D84315";
+    promptBanner.textContent = "哪一個圖案不見了？請點下方卡片！";
+  }
+}
+
+// ============================================================================
+// 模式 1：眼球追視尋寶 (Michigan Tracking 由左至右訓練)
+// ============================================================================
+function setupTrackingProblem() {
+  const effectiveRows = Math.max(2, rows); // 至少2行才有換行追視訓練
+  const totalCells = effectiveRows * COLS;
+  const pool = shuffle(getPool());
+  trackingTarget = pool[0];
+  const distractors = pool.slice(1, 6);
+
+  // 每行安排 1~2 個目標物，確保小朋友每一行都要從左掃描到右
+  trackingSlots = [];
+  trackingExpectedIndices = [];
+  for (let r = 0; r < effectiveRows; r++) {
+    const targetCountInRow = Math.random() < 0.55 ? 1 : 2;
+    const rowItems = Array(targetCountInRow).fill(trackingTarget);
+    while (rowItems.length < COLS) {
+      rowItems.push(distractors[Math.floor(Math.random() * distractors.length)]);
+    }
+    const shuffledRow = shuffle(rowItems);
+    shuffledRow.forEach((item, c) => {
+      const idx = r * COLS + c;
+      trackingSlots.push(item);
+      if (item.name === trackingTarget.name && item.kind === trackingTarget.kind) {
+        trackingExpectedIndices.push(idx);
+      }
+    });
+  }
+
+  trackingFoundIndices = [];
+  phase = "guessing";
+  renderTrackingBoard();
+  restoreActivePrompt();
+}
+
+function renderTrackingBoard(wrongIdx = -1) {
+  const effectiveRows = trackingSlots.length / COLS;
+  let html = "";
+
+  for (let r = 0; r < effectiveRows; r++) {
+    html += `<div class="tracking-row-wrap row-tint-${r % 4}">`;
+    html += `<div class="anchor-dot dot-start" title="起點">▶</div>`;
+    html += `<div class="tracking-row-grid">`;
+
+    for (let c = 0; c < COLS; c++) {
+      const idx = r * COLS + c;
+      const item = trackingSlots[idx];
+      const isFound = trackingFoundIndices.includes(idx);
+      const isWrong = idx === wrongIdx;
+      const cls = ["cell", "clickable"];
+      if (isFound) cls.push("found-target");
+      if (isWrong) cls.push("wrong-shake");
+
+      html += `
+        <div class="${cls.join(" ")}" onclick="handleTrackingTap(${idx})">
+          <span class="cell-num-badge">${r + 1}-${c + 1}</span>
+          ${isFound ? `<div class="found-check">✓</div>` : ""}
+          ${renderItemVisual(item)}
+          <div class="cell-label">${item.name}</div>
+        </div>`;
+    }
+
+    html += `</div>`;
+    html += `<div class="anchor-dot dot-end" title="換下一行">↓</div>`;
+    html += `</div>`;
+  }
+
+  boardContainer.innerHTML = html;
+}
+
+function handleTrackingTap(idx) {
+  if (phase !== "guessing" || isPaused || gameMode !== "tracking") return;
+  if (trackingFoundIndices.includes(idx)) return;
+
+  const item = trackingSlots[idx];
+  const isTarget = item.name === trackingTarget.name && item.kind === trackingTarget.kind;
+  const nextExpectedIdx = trackingExpectedIndices[trackingFoundIndices.length];
+
+  if (!isTarget) {
+    promptBanner.style.color = "#C62828";
+    promptBanner.innerHTML = `這是「${item.name}」，我們要找的是 <span class="target-badge">${renderItemVisual(trackingTarget)} ${trackingTarget.name}</span> 喔！`;
+    renderTrackingBoard(idx);
+    setTimeout(() => { if (phase === "guessing") renderTrackingBoard(-1); }, 650);
+    return;
+  }
+
+  // 嚴格防跳字／跳行檢查
+  if (strictLeftToRight && idx !== nextExpectedIdx) {
+    const expRow = Math.floor(nextExpectedIdx / COLS) + 1;
+    const tapRow = Math.floor(idx / COLS) + 1;
+    promptBanner.style.color = "#E65100";
+    promptBanner.textContent = tapRow > expRow
+      ? `跳行囉！第 ${expRow} 行還有目標沒找到，先回到第 ${expRow} 行從左邊看！`
+      : `跳過前面的字囉！請從左邊綠點慢慢向右看！`;
+    renderTrackingBoard(idx);
+    setTimeout(() => { if (phase === "guessing") renderTrackingBoard(-1); }, 850);
+    return;
+  }
+
+  trackingFoundIndices.push(idx);
+  renderTrackingBoard(-1);
+
+  if (trackingFoundIndices.length === trackingExpectedIndices.length) {
+    phase = "celebrating";
+    stars += 1;
+    roundNum += 1;
+    starsDisplay.textContent = `★ 星星: ${stars} | 第 ${roundNum} 關`;
+    promptBanner.style.color = "#2E7D32";
+    promptBanner.textContent = `太棒了！一行一行看得超準確！★`;
+    nextRoundTimeout = setTimeout(() => {
+      if (!isPaused) generateNewPattern();
+    }, 1700);
+  } else {
+    restoreActivePrompt();
+  }
+}
+
+// ============================================================================
+// 模式 2：5個一行 20以內加減數（十格陣湊十法／破十法）
+// ============================================================================
+function setupMathProblem() {
+  const type = mathOp === "mix" ? (Math.random() < 0.5 ? "add" : "sub") : mathOp;
+  let a, b, ans;
+
+  if (type === "add") {
+    // 設計 20 以內加法（優先出 6~9 + 3~8 讓孩子練習「湊滿10」）
+    a = Math.floor(Math.random() * 6) + 5; // 5 ~ 10
+    b = Math.floor(Math.random() * (19 - a)) + 2; // 確保 a + b <= 20
+    ans = a + b;
+  } else {
+    // 設計 20 以內減法（11~18 減 3~8，練習先減掉第3行零頭、再從滿行減）
+    a = Math.floor(Math.random() * 8) + 11; // 11 ~ 18
+    b = Math.floor(Math.random() * 7) + 2;  // 2 ~ 8
+    ans = a - b;
+  }
+
+  currentMathProblem = { type, a, b, ans, placedCount: 0 };
+  phase = "guessing";
+  renderMathBoard();
+  renderMathChoices();
+  restoreActivePrompt();
+}
+
+function renderMathBoard() {
+  const p = currentMathProblem;
+  const opSign = p.type === "add" ? "+" : "−";
+  mathEquationBar.innerHTML = `
+    <span>${p.a}</span>
+    <span>${opSign}</span>
+    <span>${p.b}</span>
+    <span>=</span>
+    <span style="color:#E65100; border-bottom: 4px solid #E65100; min-width: 44px; text-align:center;">
+      ${phase === "celebrating" ? p.ans : "?"}
+    </span>
+    <span style="font-size:14px; color:#546E7A; font-weight:normal;">（每行5格，兩行=10格）</span>
+  `;
+
+  // 建立 4行 × 5格 = 20格
+  let html = `<div class="grid-5">`;
+  for (let i = 0; i < 20; i++) {
+    // 第10格後加入明顯的「滿10分隔線」
+    if (i === 10) {
+      html += `<div class="ten-frame-divider" title="上面兩行滿了就是 10！"></div>`;
+    }
+
+    let cellHtml = `<span class="cell-num-badge">${i + 1}</span>`;
+    let cls = "cell";
+
+    if (p.type === "add") {
+      if (i < p.a) {
+        // 原有的紅蘋果
+        cls += " highlight";
+        cellHtml += `${BUILTIN_SVGS["紅蘋果"]}<div class="cell-label">原本 ${i + 1}</div>`;
+      } else if (i < p.a + p.placedCount) {
+        // 孩子點進去的青蘋果（湊十視覺區分）
+        cls += " selected";
+        cellHtml += `${BUILTIN_SVGS["青蘋果"]}<div class="cell-label">+${i - p.a + 1}</div>`;
+      } else if (i < p.a + p.b) {
+        // 提示孩子可以點擊放進去的空格
+        cls += " math-slot-active-hint";
+        cellHtml += `<div style="font-size:24px; color:#FFB300; font-weight:bold;">+</div>`;
+      } else {
+        cls += " math-slot-empty";
+      }
+    } else {
+      // 減法模式：原本有 p.a 個蘋果，從最後面開始拿走 p.placedCount 個
+      const remainingApples = p.a - p.placedCount;
+      if (i < remainingApples) {
+        const isNextToRemove = (i === remainingApples - 1) && (p.placedCount < p.b);
+        cls += isNextToRemove ? " highlight math-slot-active-hint" : " highlight";
+        cellHtml += `${BUILTIN_SVGS["紅蘋果"]}<div class="cell-label">${i + 1}</div>`;
+      } else if (i < p.a) {
+        // 已經被拿走的蘋果（顯示虛線框）
+        cls += " missing";
+        cellHtml += `<div style="font-size:22px; color:#E53935; font-weight:bold;">✕</div>`;
+      } else {
+        cls += " math-slot-empty";
+      }
+    }
+
+    html += `<div class="${cls}" onclick="handleMathGridTap(${i})">${cellHtml}</div>`;
+  }
+  html += `</div>`;
+  boardContainer.innerHTML = html;
+}
+
+function handleMathGridTap(idx) {
+  if (phase !== "guessing" || isPaused || gameMode !== "math") return;
+  const p = currentMathProblem;
+
+  if (p.type === "add") {
+    if (p.placedCount < p.b && idx >= p.a && idx < p.a + p.b) {
+      p.placedCount += 1;
+      renderMathBoard();
+      restoreActivePrompt();
+    }
+  } else {
+    // 減法：點任何一個還在的蘋果（或從後面拿走）都算拿走1個
+    if (p.placedCount < p.b && idx < p.a - p.placedCount) {
+      p.placedCount += 1;
+      renderMathBoard();
+      restoreActivePrompt();
+    }
+  }
+}
+
+function renderMathChoices() {
+  const ans = currentMathProblem.ans;
+  const candidates = new Set([ans]);
+  while (candidates.size < 4) {
+    const offset = shuffle([-3, -2, -1, 1, 2, 3, 5])[0];
+    const fake = ans + offset;
+    if (fake >= 1 && fake <= 20) candidates.add(fake);
+  }
+  const options = shuffle(Array.from(candidates));
+
+  choicesArea.innerHTML = "";
+  options.forEach(num => {
+    const rowsFull = Math.floor(num / 5);
+    const rem = num % 5;
+    const hintText = rowsFull > 0
+      ? `${rowsFull}行滿(${rowsFull * 5})${rem > 0 ? ` + ${rem}個` : ""}`
+      : `${rem} 個`;
+
+    const card = document.createElement("div");
+    card.className = "choice-card";
+    card.innerHTML = `
+      <div class="choice-big-num">${num}</div>
+      <div class="choice-sub-hint">${hintText}</div>
+    `;
+    card.addEventListener("click", () => handleMathAnswerTap(num, card));
+    choicesArea.appendChild(card);
+  });
+}
+
+function handleMathAnswerTap(chosenNum, cardEl) {
+  if (phase !== "guessing" || isPaused || gameMode !== "math") return;
+  const p = currentMathProblem;
+
+  if (chosenNum === p.ans) {
+    // 若孩子還沒把蘋果全擺完，自動幫他補齊視覺畫面再慶祝
+    p.placedCount = p.b;
+    phase = "celebrating";
+    stars += 1;
+    roundNum += 1;
+    cardEl.classList.add("correct");
+    starsDisplay.textContent = `★ 星星: ${stars} | 第 ${roundNum} 關`;
+    promptBanner.style.color = "#2E7D32";
+    promptBanner.textContent = `答對了！${p.a} ${p.type === "add" ? "+" : "−"} ${p.b} = ${p.ans}！★`;
+    renderMathBoard();
+
+    nextRoundTimeout = setTimeout(() => {
+      if (!isPaused) generateNewPattern();
+    }, 2000);
+  } else {
+    cardEl.classList.add("wrong");
+    promptBanner.style.color = "#C62828";
+    promptBanner.textContent = `不是 ${chosenNum} 喔！看看有幾行是滿的（每行5個）再數一數！`;
+  }
+}
+
+// ============================================================================
+// 模式 3 & 4：瞬間記憶遊戲（找兩個一樣 / 少了哪一個）
+// ============================================================================
+function setupMemoryProblem() {
+  const totalCells = rows * COLS;
+  const activeCount = rows === 1 ? 5 : Math.max(5, Math.floor(totalCells * 0.7));
+  const pool = shuffle(getPool());
+
+  if (gameMode === "samesame") {
+    pairItem = pool[0];
+    const others = pool.slice(1, activeCount - 1);
+    while (others.length < activeCount - 2) {
+      others.push(pool[Math.floor(Math.random() * (pool.length - 1)) + 1]);
+    }
+    const items = [pairItem, pairItem, ...others];
+    currentSlots = shuffle([...items, ...Array(totalCells - activeCount).fill(null)]);
+
+    pairIndices = [];
+    currentSlots.forEach((it, idx) => {
+      if (it && it.name === pairItem.name && it.kind === pairItem.kind) {
+        pairIndices.push(idx);
+      }
+    });
+  } else {
+    let chosen = pool.slice(0, activeCount);
+    while (chosen.length < activeCount) {
+      chosen.push(pool[Math.floor(Math.random() * pool.length)]);
+    }
+    currentSlots = shuffle([...chosen, ...Array(totalCells - activeCount).fill(null)]);
+
+    const filled = currentSlots.map((v, i) => v ? i : -1).filter(i => i !== -1);
+    missingIndex = filled[Math.floor(Math.random() * filled.length)];
+    missingItem = currentSlots[missingIndex];
+
+    let distractors = pool.filter(p => !currentSlots.some(s => s && s.name === p.name && s.kind === p.kind));
+    if (distractors.length < 2) distractors = pool.filter(p => p.name !== missingItem.name);
+    currentChoices = shuffle([missingItem, ...shuffle(distractors).slice(0, 2)]);
+  }
+
+  startMemoryViewingPhase();
+}
+
+function startMemoryViewingPhase() {
+  selectedIndices = [];
+  choicesArea.innerHTML = "";
+  renderMemoryGrid({ hideMissing: false, faceDown: false });
+  const secs = Math.max(1, Math.min(30, parseFloat(viewSecInput.value) || 4));
+  startViewingCountdown(secs * 1000);
+}
+
+function startViewingCountdown(ms) {
+  phase = "viewing";
+  remainingMs = ms;
+  updateCountdownText();
+
+  tickInterval = setInterval(() => {
+    if (isPaused) return;
+    remainingMs -= 200;
+    if (remainingMs <= 0) {
+      clearInterval(tickInterval);
+      if (gameMode === "samesame" && !hideCardsInSameSame) {
+        revealMemoryPuzzle();
+      } else {
+        runCurtainPhase();
+      }
+    } else {
+      updateCountdownText();
+    }
+  }, 200);
+}
+
+function updateCountdownText() {
+  const s = Math.ceil(remainingMs / 1000);
+  promptBanner.style.color = "#1565C0";
+  promptBanner.textContent = gameMode === "samesame"
+    ? `記住哪兩張一模一樣！(${s}秒)`
+    : `用眼睛拍張照！(${s}秒)`;
+}
+
+function runCurtainPhase() {
+  phase = "curtain";
+  curtainSubText.textContent = gameMode === "samesame"
+    ? "卡片蓋起來囉！剛剛哪兩張是一樣的？"
+    : "有一個圖案躲起來囉！";
+  curtainOverlay.classList.remove("hidden");
+  promptBanner.style.color = "#6A1B9A";
+  promptBanner.textContent = "魔法布幕蓋上囉！";
+
+  curtainTimeout = setTimeout(() => {
+    if (!isPaused) {
+      curtainOverlay.classList.add("hidden");
+      revealMemoryPuzzle();
+    }
+  }, 1000);
+}
+
+function revealMemoryPuzzle() {
+  phase = "guessing";
+  selectedIndices = [];
+  restoreActivePrompt();
+
+  if (gameMode === "samesame") {
+    renderMemoryGrid({ hideMissing: false, faceDown: hideCardsInSameSame, clickable: true });
+  } else {
+    renderMemoryGrid({ hideMissing: true, faceDown: false, clickable: false });
+    choicesArea.innerHTML = "";
+    currentChoices.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "choice-card";
+      card.innerHTML = `${renderItemVisual(item)}<div class="choice-title">${item.name}</div>`;
+      card.addEventListener("click", () => handleMissingChoice(item, card));
+      choicesArea.appendChild(card);
+    });
+  }
+}
+
+function handleMemoryCellTap(idx) {
+  if (phase !== "guessing" || isPaused || gameMode !== "samesame") return;
+  if (!currentSlots[idx]) return;
+
+  if (selectedIndices.includes(idx)) {
+    selectedIndices = selectedIndices.filter(i => i !== idx);
+    renderMemoryGrid({ hideMissing: false, faceDown: hideCardsInSameSame, clickable: true });
+    restoreActivePrompt();
+    return;
+  }
+
+  selectedIndices.push(idx);
+  renderMemoryGrid({
+    hideMissing: false,
+    faceDown: hideCardsInSameSame,
+    clickable: true,
+    revealedIndices: selectedIndices
+  });
+
+  if (selectedIndices.length === 1) {
+    restoreActivePrompt();
+    return;
+  }
+
+  const [a, b] = selectedIndices;
+  const isMatch = pairIndices.includes(a) && pairIndices.includes(b);
+
+  if (isMatch) {
+    phase = "celebrating";
+    stars += 1;
+    roundNum += 1;
+    starsDisplay.textContent = `★ 星星: ${stars} | 第 ${roundNum} 關`;
+    promptBanner.style.color = "#2E7D32";
+    promptBanner.textContent = `答對了！兩張都是「${pairItem.name}」！★`;
+    renderMemoryGrid({ hideMissing: false, faceDown: false, highlightIndices: pairIndices });
+
+    nextRoundTimeout = setTimeout(() => {
+      if (!isPaused) generateNewPattern();
+    }, 1800);
+  } else {
+    promptBanner.style.color = "#C62828";
+    promptBanner.textContent = "這兩張不一樣喔，再試一次！";
+    renderMemoryGrid({
+      hideMissing: false,
+      faceDown: hideCardsInSameSame,
+      clickable: false,
+      revealedIndices: selectedIndices,
+      wrongIndices: selectedIndices
+    });
+    setTimeout(() => {
+      if (phase === "guessing" && !isPaused) {
+        selectedIndices = [];
+        renderMemoryGrid({ hideMissing: false, faceDown: hideCardsInSameSame, clickable: true });
+        restoreActivePrompt();
+      }
+    }, 950);
+  }
+}
+
+function handleMissingChoice(chosen, cardEl) {
+  if (phase !== "guessing" || isPaused) return;
+  if (chosen.name === missingItem.name && chosen.kind === missingItem.kind) {
+    phase = "celebrating";
+    stars += 1;
+    roundNum += 1;
+    cardEl.classList.add("correct");
+    starsDisplay.textContent = `★ 星星: ${stars} | 第 ${roundNum} 關`;
+    promptBanner.style.color = "#2E7D32";
+    promptBanner.textContent = `答對了！消失的是「${missingItem.name}」！★`;
+    renderMemoryGrid({ hideMissing: false, faceDown: false, highlightIndices: [missingIndex] });
+
+    nextRoundTimeout = setTimeout(() => {
+      if (!isPaused) generateNewPattern();
+    }, 1800);
+  } else {
+    cardEl.classList.add("wrong");
+    promptBanner.style.color = "#C62828";
+    promptBanner.textContent = `這是「${chosen.name}」，再想一想喔！`;
+  }
+}
+
+function renderMemoryGrid({
+  hideMissing = false,
+  faceDown = false,
+  clickable = false,
+  revealedIndices = [],
+  highlightIndices = [],
+  wrongIndices = []
+} = {}) {
+  let html = `<div class="grid-5">`;
+  currentSlots.forEach((item, idx) => {
+    const cls = ["cell"];
+    if (highlightIndices.includes(idx)) cls.push("highlight");
+    if (wrongIndices.includes(idx)) cls.push("wrong-shake");
+    if (selectedIndices.includes(idx) && !highlightIndices.includes(idx) && !wrongIndices.includes(idx)) {
+      cls.push("selected");
+    }
+
+    if (!item) {
+      html += `<div class="${cls.join(" ")}"></div>`;
+      return;
+    }
+
+    if (clickable) cls.push("clickable");
+    const clickAttr = clickable ? `onclick="handleMemoryCellTap(${idx})"` : "";
+
+    if (hideMissing && idx === missingIndex) {
+      cls.push("missing");
+      html += `<div class="${cls.join(" ")}"><div class="q-mark">?</div></div>`;
+    } else if (faceDown && !revealedIndices.includes(idx)) {
+      cls.push("facedown");
+      html += `<div class="${cls.join(" ")}" ${clickAttr}><div class="card-back-star">★</div></div>`;
+    } else {
+      html += `<div class="${cls.join(" ")}" ${clickAttr}>${renderItemVisual(item)}<div class="cell-label">${item.name}</div></div>`;
+    }
+  });
+  html += `</div>`;
+  boardContainer.innerHTML = html;
+}
+
+// ============================================================================
+// 本機資料夾與 GitHub Token 相片管理
+// ============================================================================
+document.getElementById("btnOpenPhotos").addEventListener("click", () => {
+  document.getElementById("photoModal").classList.remove("hidden");
+});
+function closePhotoModal() {
+  document.getElementById("photoModal").classList.add("hidden");
+  generateNewPattern();
+}
+function updatePhotoInfo() {
+  photoSourceInfo.textContent = `圖庫：內建清晰圖案 (11) + ${customPhotos.length} 張自訂相片`;
+}
+
+function handleLocalFiles(fileList) {
+  const valid = Array.from(fileList).filter(f => f.type.startsWith("image/"));
+  valid.forEach(file => {
+    const cleanName = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").slice(0, 12);
+    const url = URL.createObjectURL(file);
+    customPhotos.push({ name: cleanName, src: url, file });
+  });
+  updatePhotoInfo();
+  document.getElementById("modalStatus").textContent = `已載入 ${valid.length} 張相片！`;
+}
+
+document.getElementById("localFileInput").addEventListener("change", e => handleLocalFiles(e.target.files));
+document.getElementById("localFolderInput").addEventListener("change", e => handleLocalFiles(e.target.files));
+
+function clearCustomPhotos() {
+  customPhotos = [];
+  updatePhotoInfo();
+  document.getElementById("modalStatus").textContent = "已清除自訂相片。";
+}
+
+async function loadFromGitHub() {
+  const token = document.getElementById("ghTokenInput").value.trim();
+  const repo = document.getElementById("ghRepoInput").value.trim();
+  const folder = document.getElementById("ghFolderInput").value.trim() || "photos";
+  const statusEl = document.getElementById("modalStatus");
+
+  if (!repo) { statusEl.textContent = "請輸入 owner/repo。"; return; }
+  if (token) localStorage.setItem("kids_mem_gh_token", token);
+
+  statusEl.textContent = "正在從 GitHub 讀取相片...";
+  const headers = token ? { Authorization: `Bearer ${token}` } : {};
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/contents/${folder}`, { headers });
+    if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+    const items = await res.json();
+    const imgs = items.filter(f => /\.(png|jpe?g|gif|webp)$/i.test(f.name));
+    imgs.forEach(f => {
+      const cleanName = f.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").slice(0, 12);
+      customPhotos.push({ name: cleanName, src: f.download_url });
+    });
+    updatePhotoInfo();
+    statusEl.textContent = `成功從 GitHub 載入 ${imgs.length} 張相片！`;
+  } catch (err) {
+    statusEl.textContent = `錯誤: ${err.message}`;
+  }
+}
+
+async function uploadSelectedToGitHub() {
+  const token = document.getElementById("ghTokenInput").value.trim();
+  const repo = document.getElementById("ghRepoInput").value.trim();
+  const folder = document.getElementById("ghFolderInput").value.trim() || "photos";
+  const statusEl = document.getElementById("modalStatus");
+
+  if (!token || !repo) {
+    statusEl.textContent = "請先填入 GitHub Token 與 owner/repo。";
+    return;
+  }
+  localStorage.setItem("kids_mem_gh_token", token);
+
+  const localUploads = customPhotos.filter(p => p.file);
+  if (localUploads.length === 0) {
+    statusEl.textContent = "請先用「+ 加入相片」或「選擇資料夾」選取本機相片。";
+    return;
+  }
+
+  statusEl.textContent = `正在上傳 ${localUploads.length} 張相片至 GitHub...`;
+  let uploaded = 0;
+
+  for (const item of localUploads) {
+    const b64 = await fileToBase64(item.file);
+    const path = `${folder}/${item.file.name}`;
+    const apiUrl = `https://api.github.com/repos/${repo}/contents/${encodeURIComponent(path)}`;
+    const res = await fetch(apiUrl, {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: `Add photo ${item.file.name}`,
+        content: b64
+      })
+    });
+    if (res.ok) uploaded++;
+  }
+  statusEl.textContent = `已成功上傳 ${uploaded}/${localUploads.length} 張相片至 GitHub！`;
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// 啟動預設模式
+syncModeUI();
+generateNewPattern();
+</script>
+</body>
+</html>
