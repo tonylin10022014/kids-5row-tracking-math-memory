@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>4歲眼球追視 × 5個一行數字代表與加減數 × 照相機記憶</title>
+<title>4歲眼球追視(黑點變企鵝) × 5個一行閃卡數學 × 照相機記憶</title>
 <style>
   :root {
     --bg: #ECEFF1;          /* 護眼灰白主底色 */
@@ -25,7 +25,7 @@
     padding: 0;
     width: 100%;
     height: 100dvh;
-    overflow: hidden; /* 強制全視窗單頁顯示，不產生捲軸 */
+    overflow: hidden;
     font-family: "PingFang TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
     background: var(--bg);
     color: var(--text);
@@ -48,9 +48,9 @@
   }
   .ctrl-group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
   .ctrl-label { font-weight: bold; font-size: 12px; color: #37474F; }
-  button, input { font-family: inherit; }
+  button, input, select { font-family: inherit; }
 
-  button:disabled, input:disabled {
+  button:disabled, input:disabled, select:disabled {
     opacity: 0.42 !important;
     cursor: not-allowed !important;
     pointer-events: none !important;
@@ -71,7 +71,7 @@
   .pill-btn.mode-active { background: #37474F; border-color: #263238; color: #FFF; }
 
   .time-input {
-    width: 46px;
+    width: 48px;
     padding: 3px;
     font-size: 13px;
     font-weight: bold;
@@ -80,6 +80,29 @@
     border-radius: 8px;
     background: #FFF;
   }
+  .seq-input {
+    width: 240px;
+    max-width: 42vw;
+    padding: 3px 7px;
+    font-size: 12px;
+    font-weight: bold;
+    border: 2px solid #90A4AE;
+    border-radius: 8px;
+    background: #FFF;
+    color: #263238;
+    user-select: text;
+  }
+  .styled-select {
+    padding: 3px 6px;
+    font-size: 12px;
+    font-weight: bold;
+    border: 2px solid #90A4AE;
+    border-radius: 8px;
+    background: #FFF;
+    color: #263238;
+    cursor: pointer;
+  }
+
   .action-btn {
     border: none;
     border-radius: 10px;
@@ -123,10 +146,9 @@
     font-size: 11px;
   }
 
-  /* 顏色選擇圓鈕 (追視選中後顏色) */
   .color-swatch {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
     border: 2px solid #90A4AE;
     cursor: pointer;
@@ -165,10 +187,10 @@
   }
   .target-badge svg, .target-badge img { width: 24px; height: 24px; object-fit: contain; }
 
-  /* 自適應主舞台：佔滿剩餘垂直空間，不超出螢幕 */
+  /* 自適應主舞台 */
   .main-area {
     flex: 1 1 auto;
-    min-height: 0; /* 關鍵：允許 flex 子元素在視窗縮小時收縮 */
+    min-height: 0;
     width: 100%;
     display: flex;
     flex-direction: column;
@@ -204,7 +226,7 @@
     min-height: 0;
   }
 
-  /* 5個為一行網格，自動隨高度與寬度等比例縮放 */
+  /* 5個為一行網格 */
   .grid-5 {
     width: 100%;
     height: 100%;
@@ -281,6 +303,7 @@
     align-items: center;
     justify-content: center;
     transition: background 0.15s, border-color 0.15s;
+    overflow: hidden;
   }
   .track-box.active-box {
     border-color: #263238;
@@ -295,12 +318,17 @@
     font-weight: bold;
     color: #90A4AE;
   }
+  .caught-mini-icon svg, .caught-mini-icon img {
+    width: clamp(32px, 5.5vh, 56px);
+    height: clamp(32px, 5.5vh, 56px);
+    object-fit: contain;
+  }
 
-  /* 移動中的實心黑點 */
+  /* 移動中的實心黑點（穿過指定格仔時會變成圖庫選定的圖案，例如企鵝） */
   .moving-black-dot {
     position: absolute;
-    width: clamp(26px, 3.6vh, 38px);
-    height: clamp(26px, 3.6vh, 38px);
+    width: clamp(32px, 4.4vh, 46px);
+    height: clamp(32px, 4.4vh, 46px);
     border-radius: 50%;
     background: #111111;
     border: 3px solid #FFFFFF;
@@ -308,12 +336,24 @@
     transform: translate(-50%, -50%);
     z-index: 20;
     pointer-events: none;
-    transition: background 0.12s, transform 0.12s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.12s, background 0.12s;
   }
-  .moving-black-dot.flash-target {
-    background: #FF3D00;
-    box-shadow: 0 0 0 4px #FFD600, 0 0 14px #FF3D00;
-    transform: translate(-50%, -50%) scale(1.25);
+  .moving-black-dot.morphed-icon {
+    width: clamp(54px, 7.6vh, 78px);
+    height: clamp(54px, 7.6vh, 78px);
+    background: #FFFFFF;
+    border: 4px solid #FF6D00;
+    box-shadow: 0 0 0 4px #FFD600, 0 6px 16px rgba(0,0,0,0.28);
+    transform: translate(-50%, -50%) scale(1.12);
+  }
+  .moving-black-dot.morphed-icon svg,
+  .moving-black-dot.morphed-icon img {
+    width: 82%;
+    height: 82%;
+    object-fit: contain;
   }
 
   .anchor-dot {
@@ -332,7 +372,7 @@
   .dot-start { background: #00C853; }
   .dot-end { background: #E53935; }
 
-  /* 通用格子樣式 (會隨視窗自動縮放不溢出) */
+  /* 通用格子樣式 */
   .cell {
     width: 100%;
     height: 100%;
@@ -359,7 +399,6 @@
   .cell.math-slot-empty { background: #F0F4F7; border: 2px dashed #B0BEC5; }
   .cell.math-slot-active-hint { background: #FFFDE7; border: 3px dashed #FBC02D; cursor: pointer; }
 
-  /* 第 2 行與第 3 行之間的滿 10 分隔線 */
   .ten-frame-divider {
     grid-column: 1 / -1;
     height: 5px;
@@ -431,7 +470,7 @@
     color: #263238;
   }
   .sub-pill-btn {
-    padding: 3px 9px;
+    padding: 3px 8px;
     border-radius: 8px;
     border: 2px solid #90A4AE;
     background: #FFF;
@@ -442,7 +481,6 @@
   }
   .sub-pill-btn.active { background: #37474F; border-color: #263238; color: #FFF; }
 
-  /* 遮罩層 */
   .overlay-screen {
     position: absolute;
     inset: 0;
@@ -459,7 +497,7 @@
   .pause-overlay { background: rgba(38, 50, 56, 0.92); color: #FFF; }
   .hidden { display: none !important; }
 
-  /* 下方大選擇卡 (自動高度不擠壓主網格) */
+  /* 下方大選擇卡 */
   .choices-area {
     flex-shrink: 0;
     width: 100%;
@@ -490,7 +528,6 @@
   .choice-big-num { font-size: clamp(26px, 4vh, 36px); font-weight: bold; color: #1565C0; line-height: 1.05; }
   .choice-sub-hint { font-size: 11px; color: #607D8B; font-weight: bold; margin-top: 2px; }
 
-  /* 相片視窗 */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -546,13 +583,13 @@
       <button class="pill-btn lockable" data-rows="4">4×5 (20)</button>
     </div>
 
-    <!-- 觀看秒數 -->
+    <!-- 觀看／閃卡切換秒數 -->
     <div class="ctrl-group" id="viewTimeGroup">
-      <span class="ctrl-label">看圖(秒):</span>
-      <input type="number" id="viewSecInput" class="time-input lockable" value="4" min="1" max="30" />
+      <span class="ctrl-label" id="viewTimeLabel">看圖(秒):</span>
+      <input type="number" id="viewSecInput" class="time-input lockable" value="3" min="0.5" max="30" step="0.5" />
     </div>
 
-    <!-- 播放控制：遊玩中只開放暫停／繼續，防止誤觸 -->
+    <!-- 播放控制 -->
     <div class="ctrl-group">
       <button id="btnStart" class="action-btn btn-start">▶ 繼續</button>
       <button id="btnPause" class="action-btn btn-pause">⏸ 暫停</button>
@@ -565,10 +602,10 @@
 
   <!-- 狀態與子選項列 -->
   <div class="sub-bar">
-    <span id="photoSourceInfo">圖庫：內建圖案 (11) + 0 張相片</span>
+    <span id="photoSourceInfo">圖庫：內建圖案 (12) + 0 張相片</span>
     <span id="modeSubControls"></span>
     <span style="display:flex; align-items:center; gap:8px;">
-      <span id="playLockBadge" class="lock-badge">🔒 遊玩鎖定中（按「暫停」可調整設定）</span>
+      <span id="playLockBadge" class="lock-badge">🔒 遊玩鎖定中（按「⏸ 暫停」可調整設定）</span>
       <span class="stars-badge" id="starsDisplay">★ 星星: 0 | 第 1 關</span>
     </span>
   </div>
@@ -591,7 +628,7 @@
       <!-- 暫停畫面 -->
       <div class="overlay-screen pause-overlay hidden" id="pauseOverlay">
         <div style="font-size: 34px; font-weight: bold; color: #FFCA28;">⏸ 遊戲暫停中（已解鎖上方設定）</div>
-        <div style="font-size: 16px; margin: 8px 0 16px;">現在可以安全更改模式、顏色或行數，或按繼續！</div>
+        <div style="font-size: 16px; margin: 8px 0 16px;">現在可以安全更改模式、圖案、顏色、閃卡數字或秒數，或按繼續！</div>
         <button class="action-btn btn-start" style="font-size: 17px; padding: 9px 22px;" onclick="resumeGame()">▶ 繼續遊戲</button>
       </div>
     </div>
@@ -605,7 +642,7 @@
     <div class="modal">
       <h2>🖼️ 加入自訂相片 (資料夾或 GitHub Token)</h2>
       <p style="font-size: 13px; color: #555; margin-top: -6px;">
-        可從電腦資料夾選取相片，或直接輸入 GitHub Token 從倉庫讀取／儲存相片。
+        加入的相片可用於記憶遊戲，也可在「黑點穿格追視」選為黑點變身的目標圖案！
       </p>
 
       <label>方法 1：從本機加入相片或整個資料夾</label>
@@ -640,6 +677,7 @@
 
 <script>
 const BUILTIN_SVGS = {
+  "企鵝": `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="68" rx="34" ry="42" fill="#263238" stroke="#111" stroke-width="4"/><ellipse cx="60" cy="74" rx="22" ry="32" fill="#FFFFFF"/><ellipse cx="26" cy="68" rx="9" ry="22" transform="rotate(18 26 68)" fill="#263238" stroke="#111" stroke-width="3"/><ellipse cx="94" cy="68" rx="9" ry="22" transform="rotate(-18 94 68)" fill="#263238" stroke="#111" stroke-width="3"/><circle cx="60" cy="34" r="24" fill="#263238" stroke="#111" stroke-width="4"/><circle cx="51" cy="30" r="6" fill="#FFF"/><circle cx="52" cy="30" r="3" fill="#000"/><circle cx="69" cy="30" r="6" fill="#FFF"/><circle cx="68" cy="30" r="3" fill="#000"/><polygon points="50,38 70,38 60,50" fill="#FF9800" stroke="#E65100" stroke-width="2"/><ellipse cx="45" cy="108" rx="12" ry="6" fill="#FF9800" stroke="#E65100" stroke-width="2"/><ellipse cx="75" cy="108" rx="12" ry="6" fill="#FF9800" stroke="#E65100" stroke-width="2"/></svg>`,
   "乳牛": `<svg viewBox="0 0 120 120"><ellipse cx="24" cy="42" rx="16" ry="10" fill="#FFF" stroke="#222" stroke-width="4"/><ellipse cx="96" cy="42" rx="16" ry="10" fill="#FFF" stroke="#222" stroke-width="4"/><polygon points="34,32 42,10 50,28" fill="#FFD54F" stroke="#222" stroke-width="4"/><polygon points="86,32 78,10 70,28" fill="#FFD54F" stroke="#222" stroke-width="4"/><circle cx="60" cy="60" r="38" fill="#FFF" stroke="#222" stroke-width="4"/><circle cx="44" cy="42" r="12" fill="#222"/><ellipse cx="60" cy="76" rx="30" ry="20" fill="#F48FB1" stroke="#222" stroke-width="4"/><circle cx="48" cy="76" r="4" fill="#880E4F"/><circle cx="72" cy="76" r="4" fill="#880E4F"/><circle cx="46" cy="52" r="5" fill="#222"/><circle cx="74" cy="52" r="5" fill="#222"/></svg>`,
   "汽車": `<svg viewBox="0 0 120 120"><polygon points="28,58 40,30 80,30 92,58" fill="#E53935" stroke="#222" stroke-width="4"/><polygon points="36,56 44,36 58,36 58,56" fill="#B3E5FC" stroke="#222" stroke-width="2"/><polygon points="62,56 62,36 76,36 84,56" fill="#B3E5FC" stroke="#222" stroke-width="2"/><rect x="12" y="56" width="96" height="28" rx="8" fill="#F44336" stroke="#222" stroke-width="4"/><circle cx="34" cy="86" r="14" fill="#263238" stroke="#000" stroke-width="4"/><circle cx="34" cy="86" r="6" fill="#CFD8DC"/><circle cx="86" cy="86" r="14" fill="#263238" stroke="#000" stroke-width="4"/><circle cx="86" cy="86" r="6" fill="#CFD8DC"/></svg>`,
   "太陽": `<svg viewBox="0 0 120 120"><g stroke="#FF9800" stroke-width="6" stroke-linecap="round"><line x1="60" y1="8" x2="60" y2="24"/><line x1="60" y1="96" x2="60" y2="112"/><line x1="8" y1="60" x2="24" y2="60"/><line x1="96" y1="60" x2="112" y2="60"/><line x1="23" y1="23" x2="35" y2="35"/><line x1="85" y1="85" x2="97" y2="97"/><line x1="97" y1="23" x2="85" y2="35"/><line x1="35" y1="85" x2="23" y2="97"/></g><circle cx="60" cy="60" r="30" fill="#FFEB3B" stroke="#F57C00" stroke-width="4"/><circle cx="50" cy="54" r="4" fill="#4E342E"/><circle cx="70" cy="54" r="4" fill="#4E342E"/><path d="M48 66 Q60 78 72 66" fill="none" stroke="#4E342E" stroke-width="4" stroke-linecap="round"/></svg>`,
@@ -653,14 +691,11 @@ const BUILTIN_SVGS = {
   "花朵": `<svg viewBox="0 0 120 120"><line x1="60" y1="54" x2="60" y2="112" stroke="#2E7D32" stroke-width="6"/><circle cx="60" cy="26" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="82" cy="40" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="82" cy="64" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="60" cy="76" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="38" cy="64" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="38" cy="40" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="60" cy="51" r="16" fill="#FFEB3B" stroke="#F57F17" stroke-width="4"/></svg>`
 };
 
-// 圓點 SVG（供數學模式切換「圓點 ●」或「圖案」使用）
 const DOT_SVGS = {
   red: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#E53935" stroke="#263238" stroke-width="5"/></svg>`,
-  green: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#00C853" stroke="#263238" stroke-width="5"/></svg>`,
-  blue: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#1E88E5" stroke="#263238" stroke-width="5"/></svg>`
+  green: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#00C853" stroke="#263238" stroke-width="5"/></svg>`
 };
 
-// 追視選中／抓到後的顏色選項
 const TRACK_COLORS = {
   green:  { label: "綠色", bg: "#C8E6C9", border: "#00C853", swatch: "#00C853" },
   blue:   { label: "藍色", bg: "#BBDEFB", border: "#1E88E5", swatch: "#1E88E5" },
@@ -670,7 +705,7 @@ const TRACK_COLORS = {
 
 const COLS = 5; // 固定 5 個為一行
 let gameMode = "blackdot"; // "blackdot" | "tracking" | "math" | "samesame" | "missing"
-let rows = 2;              // 預設 2x5 = 10 格
+let rows = 2;
 let stars = 0;
 let roundNum = 1;
 let customPhotos = [];
@@ -686,6 +721,7 @@ let dotAnimFrame = null;
 
 // 追視設定
 let selectedTrackColor = "green";
+let selectedDotMorphKey = "svg:企鵝"; // 黑點穿格後變身的圖案（預設企鵝，可從圖庫選）
 let dotSpeed = "slow";
 let dotCatchMode = true;
 let dotFlashCells = [];
@@ -700,9 +736,11 @@ let trackingExpectedIndices = [];
 let trackingFoundIndices = [];
 let strictLeftToRight = true;
 
-// 數學模式狀態：'rep'(記憶數字代表排法) | 'add'(20內加法) | 'sub'(20內減法) | 'mix'(加減混合)
-let mathSubMode = "rep";
-let mathVisualStyle = "dot"; // "dot" (圓點) | "icon" (圖案)
+// 數學模式狀態：'flash'(閃卡自訂20個排法) | 'rep'(記憶數字代表) | 'add' | 'sub' | 'mix'
+let mathSubMode = "flash";
+let mathVisualStyle = "dot"; // "dot" | "icon"
+let mathFlashNumbers = [3, 5, 7, 10, 12, 15, 8, 14, 19, 20];
+let mathFlashIdx = 0;
 let currentMathProblem = null;
 let mathRepSelected = [];
 
@@ -729,6 +767,7 @@ const photoSourceInfo = document.getElementById("photoSourceInfo");
 const modeSubControls = document.getElementById("modeSubControls");
 const gridSelectorGroup = document.getElementById("gridSelectorGroup");
 const viewTimeGroup = document.getElementById("viewTimeGroup");
+const viewTimeLabel = document.getElementById("viewTimeLabel");
 const viewSecInput = document.getElementById("viewSecInput");
 const playLockBadge = document.getElementById("playLockBadge");
 const btnStart = document.getElementById("btnStart");
@@ -754,7 +793,6 @@ const btnPause = document.getElementById("btnPause");
 function updatePlayLockUI() {
   const isPlayingLocked = !isPaused && phase !== "idle";
 
-  // 鎖定頂部與次要列的設定按鈕
   document.querySelectorAll(".lockable").forEach(el => {
     el.disabled = isPlayingLocked;
   });
@@ -778,14 +816,13 @@ function toggleFullscreen() {
   }
 }
 
-// 視窗縮放時重新校正黑點座標
 window.addEventListener("resize", () => {
   if (gameMode === "blackdot") {
     positionBlackDotOnBoard(dotProgress);
   }
 });
 
-// 模式切換按鈕
+// 模式切換
 document.querySelectorAll("[data-mode]").forEach(btn => {
   btn.addEventListener("click", () => {
     if (!isPaused && phase !== "idle") return;
@@ -797,7 +834,7 @@ document.querySelectorAll("[data-mode]").forEach(btn => {
   });
 });
 
-// 行數切換按鈕
+// 行數切換
 document.querySelectorAll("[data-rows]").forEach(btn => {
   btn.addEventListener("click", () => {
     if (!isPaused && phase !== "idle") return;
@@ -808,7 +845,7 @@ document.querySelectorAll("[data-rows]").forEach(btn => {
   });
 });
 
-// 開始／繼續按鈕
+// 開始／繼續
 btnStart.addEventListener("click", () => {
   if (isPaused) {
     resumeGame();
@@ -817,23 +854,23 @@ btnStart.addEventListener("click", () => {
   }
 });
 
-// 暫停按鈕
+// 暫停
 btnPause.addEventListener("click", () => {
   if (phase === "idle" || isPaused) return;
   isPaused = true;
   clearTimers();
   pauseOverlay.classList.remove("hidden");
-  promptBanner.textContent = "遊戲已暫停（上方設定已解鎖）";
+  promptBanner.textContent = "遊戲已暫停（上方設定與數字輸入已解鎖）";
   updatePlayLockUI();
 });
 
-// 重玩同題（僅在暫停解鎖後可按）
+// 重玩同題
 document.getElementById("btnReplaySame").addEventListener("click", () => {
   if (!isPaused && phase !== "idle") return;
   replaySamePattern();
 });
 
-// 下一題（僅在暫停解鎖後可按）
+// 下一題
 document.getElementById("btnAgain").addEventListener("click", () => {
   if (!isPaused && phase !== "idle") return;
   generateNewPattern();
@@ -859,6 +896,9 @@ function resumeGame() {
     lastFrameTime = performance.now();
     dotAnimFrame = requestAnimationFrame(stepBlackDotAnimation);
     restoreActivePrompt();
+  } else if (gameMode === "math" && mathSubMode === "flash") {
+    parseMathFlashInput();
+    startMathFlashTick();
   } else if (phase === "viewing") {
     startViewingCountdown(remainingMs);
   } else if (phase === "curtain") {
@@ -871,12 +911,50 @@ function resumeGame() {
 }
 
 function buildTrackColorPickerHtml() {
-  let swatches = `<span>選中顏色：</span>`;
+  let swatches = `<span>選中底色：</span>`;
   for (const [key, info] of Object.entries(TRACK_COLORS)) {
     const sel = selectedTrackColor === key ? "selected-swatch" : "";
     swatches += `<button class="color-swatch lockable ${sel}" style="background:${info.swatch}" title="${info.label}" onclick="setTrackColor('${key}')"></button>`;
   }
   return swatches;
+}
+
+function buildMorphGallerySelectHtml() {
+  let opts = "";
+  Object.keys(BUILTIN_SVGS).forEach(name => {
+    const key = `svg:${name}`;
+    const sel = selectedDotMorphKey === key ? "selected" : "";
+    opts += `<option value="${key}" ${sel}>${name}</option>`;
+  });
+  customPhotos.forEach((p, idx) => {
+    const key = `photo:${idx}`;
+    const sel = selectedDotMorphKey === key ? "selected" : "";
+    opts += `<option value="${key}" ${sel}>相片: ${p.name}</option>`;
+  });
+  return `
+    <span style="margin-left:6px;">變身圖案：</span>
+    <select class="styled-select lockable" onchange="setDotMorphItem(this.value)">${opts}</select>
+  `;
+}
+
+function getSelectedMorphItem() {
+  if (selectedDotMorphKey.startsWith("photo:")) {
+    const idx = parseInt(selectedDotMorphKey.split(":")[1], 10);
+    if (customPhotos[idx]) {
+      return { kind: "photo", name: customPhotos[idx].name, src: customPhotos[idx].src };
+    }
+  }
+  const name = selectedDotMorphKey.split(":")[1] || "企鵝";
+  return { kind: "svg", name: BUILTIN_SVGS[name] ? name : "企鵝" };
+}
+
+function setDotMorphItem(val) {
+  if (!isPaused && phase !== "idle") return;
+  selectedDotMorphKey = val;
+  if (gameMode === "blackdot") {
+    renderBlackDotGrid();
+    restoreActivePrompt();
+  }
 }
 
 function setTrackColor(colorKey) {
@@ -889,20 +967,26 @@ function setTrackColor(colorKey) {
 
 function syncModeUI() {
   gridSelectorGroup.style.display = gameMode === "math" ? "none" : "flex";
-  const showTimer = (gameMode === "samesame" || gameMode === "missing" || (gameMode === "math" && mathSubMode === "rep"));
+  const showTimer = (
+    gameMode === "samesame" ||
+    gameMode === "missing" ||
+    (gameMode === "math" && (mathSubMode === "flash" || mathSubMode === "rep"))
+  );
   viewTimeGroup.style.display = showTimer ? "flex" : "none";
+  viewTimeLabel.textContent = (gameMode === "math" && mathSubMode === "flash") ? "每張(秒):" : "看圖(秒):";
   mathEquationBar.classList.toggle("hidden", gameMode !== "math");
 
   if (gameMode === "blackdot") {
     modeSubControls.innerHTML = `
       ${buildTrackColorPickerHtml()}
+      ${buildMorphGallerySelectHtml()}
       <span style="margin-left:6px;">速度：</span>
       <button class="sub-pill-btn lockable ${dotSpeed === "slow" ? "active" : ""}" onclick="setDotSpeed('slow')">🐢 慢</button>
       <button class="sub-pill-btn lockable ${dotSpeed === "medium" ? "active" : ""}" onclick="setDotSpeed('medium')">🐇 中</button>
       <button class="sub-pill-btn lockable ${dotSpeed === "fast" ? "active" : ""}" onclick="setDotSpeed('fast')">🚀 快</button>
-      <label style="cursor:pointer; display:inline-flex; align-items:center; gap:4px; margin-left:6px;">
+      <label style="cursor:pointer; display:inline-flex; align-items:center; gap:3px; margin-left:4px;">
         <input type="checkbox" class="lockable" id="chkDotCatch" ${dotCatchMode ? "checked" : ""} />
-        變紅時點擊抓捕
+        穿格變圖案點擊
       </label>`;
     document.getElementById("chkDotCatch").addEventListener("change", e => {
       dotCatchMode = e.target.checked;
@@ -919,14 +1003,32 @@ function syncModeUI() {
       strictLeftToRight = e.target.checked;
     });
   } else if (gameMode === "math") {
+    const seqStr = mathFlashNumbers.join(", ");
+    const flashExtra = mathSubMode === "flash" ? `
+      <span style="margin-left:4px;">數字(最多20個):</span>
+      <input type="text" id="mathFlashListInput" class="seq-input lockable" value="${seqStr}" placeholder="例如: 3, 7, 10, 12, 15..." />
+      <button class="sub-pill-btn lockable" onclick="randomize20FlashNumbers()">🎲 隨機20個</button>
+    ` : "";
+
     modeSubControls.innerHTML = `
-      <button class="sub-pill-btn lockable ${mathSubMode === "rep" ? "active" : ""}" onclick="setMathSubMode('rep')">🔢 記憶數字代表</button>
-      <button class="sub-pill-btn lockable ${mathSubMode === "add" ? "active" : ""}" onclick="setMathSubMode('add')">➕ 20內加法</button>
-      <button class="sub-pill-btn lockable ${mathSubMode === "sub" ? "active" : ""}" onclick="setMathSubMode('sub')">➖ 20內減法</button>
-      <button class="sub-pill-btn lockable ${mathSubMode === "mix" ? "active" : ""}" onclick="setMathSubMode('mix')">🔀 加減混合</button>
-      <span style="margin-left:6px;">顯示：</span>
+      <button class="sub-pill-btn lockable ${mathSubMode === "flash" ? "active" : ""}" onclick="setMathSubMode('flash')">🃏 閃卡排法</button>
+      <button class="sub-pill-btn lockable ${mathSubMode === "rep" ? "active" : ""}" onclick="setMathSubMode('rep')">🧠 記憶排法</button>
+      <button class="sub-pill-btn lockable ${mathSubMode === "add" ? "active" : ""}" onclick="setMathSubMode('add')">➕ 加法</button>
+      <button class="sub-pill-btn lockable ${mathSubMode === "sub" ? "active" : ""}" onclick="setMathSubMode('sub')">➖ 減法</button>
+      <button class="sub-pill-btn lockable ${mathSubMode === "mix" ? "active" : ""}" onclick="setMathSubMode('mix')">🔀 混合</button>
+      <span style="margin-left:4px;">顯示:</span>
       <button class="sub-pill-btn lockable ${mathVisualStyle === "dot" ? "active" : ""}" onclick="setMathVisual('dot')">● 圓點</button>
-      <button class="sub-pill-btn lockable ${mathVisualStyle === "icon" ? "active" : ""}" onclick="setMathVisual('icon')">🍎 圖案</button>`;
+      <button class="sub-pill-btn lockable ${mathVisualStyle === "icon" ? "active" : ""}" onclick="setMathVisual('icon')">🍎 圖案</button>
+      ${flashExtra}`;
+
+    const inp = document.getElementById("mathFlashListInput");
+    if (inp) {
+      inp.addEventListener("change", () => {
+        parseMathFlashInput();
+        mathFlashIdx = 0;
+        renderMathFlashCard();
+      });
+    }
   } else if (gameMode === "samesame") {
     modeSubControls.innerHTML = `
       <label style="cursor:pointer; display:flex; align-items:center; gap:5px;">
@@ -959,13 +1061,40 @@ function setMathVisual(v) {
   if (!isPaused && phase !== "idle") return;
   mathVisualStyle = v;
   syncModeUI();
-  if (gameMode === "math" && currentMathProblem) {
-    if (mathSubMode === "rep") {
-      renderMathRepBoard(phase === "viewing");
-    } else {
-      renderMathAddSubBoard();
-    }
+  if (gameMode === "math") {
+    if (mathSubMode === "flash") renderMathFlashCard();
+    else if (mathSubMode === "rep" && currentMathProblem) renderMathRepBoard(phase === "viewing");
+    else if (currentMathProblem) renderMathAddSubBoard();
   }
+}
+
+function parseMathFlashInput() {
+  const inp = document.getElementById("mathFlashListInput");
+  if (!inp) return;
+  const nums = inp.value
+    .split(/[\s,，、;；]+/)
+    .map(s => parseInt(s.trim(), 10))
+    .filter(n => !isNaN(n) && n >= 1 && n <= 20)
+    .slice(0, 20);
+  if (nums.length > 0) {
+    mathFlashNumbers = nums;
+  } else {
+    mathFlashNumbers = [5, 7, 10, 12, 15];
+  }
+  inp.value = mathFlashNumbers.join(", ");
+}
+
+function randomize20FlashNumbers() {
+  if (!isPaused && phase !== "idle") return;
+  const arr = [];
+  for (let i = 0; i < 20; i++) {
+    arr.push(Math.floor(Math.random() * 20) + 1);
+  }
+  mathFlashNumbers = arr;
+  const inp = document.getElementById("mathFlashListInput");
+  if (inp) inp.value = arr.join(", ");
+  mathFlashIdx = 0;
+  renderMathFlashCard();
 }
 
 function getPool() {
@@ -989,14 +1118,13 @@ function renderItemVisual(item) {
   if (item.kind === "photo") {
     return `<img src="${item.src}" alt="${item.name}" />`;
   }
-  return BUILTIN_SVGS[item.name] || BUILTIN_SVGS["星星"];
+  return BUILTIN_SVGS[item.name] || BUILTIN_SVGS["企鵝"];
 }
 
 function getMathItemVisual(variant = "primary") {
   if (mathVisualStyle === "dot") {
     return variant === "secondary" ? DOT_SVGS.green : DOT_SVGS.red;
   }
-  // 圖案模式：若有自訂相片優先用第一張相片，否則用紅蘋果／青蘋果
   if (customPhotos.length > 0) {
     const idx = variant === "secondary" && customPhotos.length > 1 ? 1 : 0;
     return `<img src="${customPhotos[idx].src}" alt="${customPhotos[idx].name}" />`;
@@ -1044,10 +1172,14 @@ function replaySamePattern() {
     renderTrackingBoard(-1);
     restoreActivePrompt();
   } else if (gameMode === "math") {
-    if (!currentMathProblem) return generateNewPattern();
-    if (mathSubMode === "rep") {
+    if (mathSubMode === "flash") {
+      mathFlashIdx = 0;
+      startMathFlashSequence();
+    } else if (mathSubMode === "rep") {
+      if (!currentMathProblem) return generateNewPattern();
       startMathRepViewing();
     } else {
+      if (!currentMathProblem) return generateNewPattern();
       currentMathProblem.placedCount = 0;
       phase = "guessing";
       renderMathAddSubBoard();
@@ -1062,10 +1194,11 @@ function replaySamePattern() {
 
 function restoreActivePrompt() {
   if (gameMode === "blackdot") {
+    const morphItem = getSelectedMorphItem();
     promptBanner.style.color = "#1565C0";
     if (dotCatchMode) {
       const rem = dotFlashCells.length - dotCaughtCells.length;
-      promptBanner.textContent = `頭不動、眼睛緊盯黑點穿過格仔！變紅時點一下（還差 ${rem} 次）`;
+      promptBanner.innerHTML = `眼睛緊盯黑點穿過格仔！黑點變成 <span class="target-badge">${renderItemVisual(morphItem)} ${morphItem.name}</span> 時點一下（還差 ${rem} 次）`;
     } else {
       promptBanner.textContent = `頭不動！眼睛緊盯黑點由左至右、從上到下穿過每一格！`;
     }
@@ -1074,6 +1207,14 @@ function restoreActivePrompt() {
     promptBanner.style.color = "#1565C0";
     promptBanner.innerHTML = `綠點開始 ➔ 紅點結束！由左至右找出全部 <span class="target-badge">${renderItemVisual(trackingTarget)} ${trackingTarget.name}</span>（還差 ${leftCount} 個）`;
   } else if (gameMode === "math") {
+    if (mathSubMode === "flash") {
+      const total = mathFlashNumbers.length;
+      const curNum = mathFlashNumbers[mathFlashIdx] || mathFlashNumbers[0];
+      const s = Math.max(0.5, Math.ceil(remainingMs / 100) / 10).toFixed(1);
+      promptBanner.style.color = "#1565C0";
+      promptBanner.textContent = `閃卡排法播放中（第 ${mathFlashIdx + 1} / ${total} 張）：數字「${curNum}」（${s}秒後下一張）`;
+      return;
+    }
     const p = currentMathProblem;
     promptBanner.style.color = "#1565C0";
     if (mathSubMode === "rep") {
@@ -1101,7 +1242,7 @@ function restoreActivePrompt() {
 }
 
 // ============================================================================
-// 模式 0：黑點穿格追視（可選選中顏色）
+// 模式 0：黑點穿格追視（穿過目標格後變成圖庫指定圖案，如企鵝）
 // ============================================================================
 function setupBlackDotProblem() {
   dotFlashCells = [];
@@ -1127,6 +1268,8 @@ function startBlackDotRun() {
 
 function renderBlackDotGrid() {
   const cTheme = TRACK_COLORS[selectedTrackColor];
+  const morphItem = getSelectedMorphItem();
+
   let html = `<div class="dot-track-stage" id="dotTrackStage" onclick="handleBlackDotTap()">`;
   for (let r = 0; r < rows; r++) {
     html += `<div class="row-wrap">`;
@@ -1139,7 +1282,7 @@ function renderBlackDotGrid() {
       html += `
         <div class="track-box" id="trackBox_${idx}" style="${styleStr}">
           <span class="track-box-num">${r + 1}-${c + 1}</span>
-          ${isCaught ? `<span style="color:${cTheme.border}; font-size:22px; font-weight:bold;">✓</span>` : ""}
+          ${isCaught ? `<div class="caught-mini-icon">${renderItemVisual(morphItem)}</div>` : ""}
         </div>`;
     }
     html += `</div>`;
@@ -1168,8 +1311,18 @@ function positionBlackDotOnBoard(progress) {
     el.classList.toggle("active-box", i === currentIdx);
   });
 
-  const isFlashing = dotCatchMode && dotFlashCells.includes(currentIdx) && !dotCaughtCells.includes(currentIdx);
-  dotEl.classList.toggle("flash-target", isFlashing);
+  // 黑點穿過指定目標格時，變成圖庫選定的圖案（例如企鵝）
+  const isMorphed = dotCatchMode && dotFlashCells.includes(currentIdx) && !dotCaughtCells.includes(currentIdx);
+  if (isMorphed) {
+    if (!dotEl.classList.contains("morphed-icon")) {
+      const morphItem = getSelectedMorphItem();
+      dotEl.classList.add("morphed-icon");
+      dotEl.innerHTML = renderItemVisual(morphItem);
+    }
+  } else if (dotEl.classList.contains("morphed-icon")) {
+    dotEl.classList.remove("morphed-icon");
+    dotEl.innerHTML = "";
+  }
 
   const stageRect = stage.getBoundingClientRect();
   const boxEl = document.getElementById(`trackBox_${currentIdx}`);
@@ -1228,12 +1381,13 @@ function handleBlackDotTap() {
   if (matchIdx !== undefined) {
     dotCaughtCells.push(matchIdx);
     const cTheme = TRACK_COLORS[selectedTrackColor];
+    const morphItem = getSelectedMorphItem();
     const box = document.getElementById(`trackBox_${matchIdx}`);
     if (box) {
       box.style.background = cTheme.bg;
       box.style.borderColor = cTheme.border;
       box.style.borderWidth = "3px";
-      box.innerHTML += `<span style="color:${cTheme.border}; font-size:22px; font-weight:bold;">✓</span>`;
+      box.innerHTML = `<span class="track-box-num">${Math.floor(matchIdx / COLS) + 1}-${(matchIdx % COLS) + 1}</span><div class="caught-mini-icon">${renderItemVisual(morphItem)}</div>`;
     }
     restoreActivePrompt();
   }
@@ -1245,9 +1399,10 @@ function finishBlackDotRun() {
   roundNum += 1;
   starsDisplay.textContent = `★ 星星: ${stars} | 第 ${roundNum} 關`;
   promptBanner.style.color = "#2E7D32";
+  const morphItem = getSelectedMorphItem();
 
   promptBanner.textContent = dotCatchMode
-    ? `完成追視！抓到了 ${dotCaughtCells.length}/${dotFlashCells.length} 次變色黑點！★`
+    ? `完成追視！抓到了 ${dotCaughtCells.length}/${dotFlashCells.length} 隻「${morphItem.name}」！★`
     : `太棒了！眼睛從左到右、從上到下跟得超穩！★`;
 
   nextRoundTimeout = setTimeout(() => {
@@ -1374,11 +1529,17 @@ function handleTrackingTap(idx) {
 }
 
 // ============================================================================
-// 模式 2：5個一行數學（記憶數字代表排法 + 20以內加減數）
+// 模式 2：5個一行數學（閃卡自訂20個排法 + 記憶數字代表 + 20以內加減數）
 // ============================================================================
 function setupMathProblem() {
+  if (mathSubMode === "flash") {
+    parseMathFlashInput();
+    mathFlashIdx = 0;
+    startMathFlashSequence();
+    return;
+  }
+
   if (mathSubMode === "rep") {
-    // 記憶數字代表：1~20 隨機數字，顯示對應的 5個一行排法（例如 7 = 第1行滿5 + 第2行2個）
     const num = Math.floor(Math.random() * 19) + 2; // 2 ~ 20
     currentMathProblem = { type: "rep", ans: num };
     startMathRepViewing();
@@ -1405,12 +1566,78 @@ function setupMathProblem() {
   restoreActivePrompt();
 }
 
-// --- 子模式 2A：記憶數字代表（e.g. 7 就顯示 5+2 的排法） ---
+// --- 子模式 2A：閃卡數字排法（自訂最多 20 個數字，按設定秒數自動跳下一張） ---
+function startMathFlashSequence() {
+  phase = "viewing";
+  const secs = Math.max(0.5, Math.min(30, parseFloat(viewSecInput.value) || 3));
+  remainingMs = secs * 1000;
+  renderMathFlashCard();
+  restoreActivePrompt();
+  startMathFlashTick();
+}
+
+function startMathFlashTick() {
+  clearInterval(tickInterval);
+  tickInterval = setInterval(() => {
+    if (isPaused || gameMode !== "math" || mathSubMode !== "flash") return;
+    remainingMs -= 100;
+    if (remainingMs <= 0) {
+      mathFlashIdx += 1;
+      if (mathFlashIdx >= mathFlashNumbers.length) {
+        // 全部閃卡播放完畢，自動暫停並慶祝
+        clearInterval(tickInterval);
+        stars += 1;
+        starsDisplay.textContent = `★ 星星: ${stars} | 第 ${roundNum} 關`;
+        mathFlashIdx = 0;
+        isPaused = true;
+        phase = "idle";
+        promptBanner.style.color = "#2E7D32";
+        promptBanner.textContent = `🎉 全部 ${mathFlashNumbers.length} 張數字閃卡播放完畢！按「▶ 開始」可再看一次！`;
+        updatePlayLockUI();
+        return;
+      }
+      const secs = Math.max(0.5, Math.min(30, parseFloat(viewSecInput.value) || 3));
+      remainingMs = secs * 1000;
+      renderMathFlashCard();
+    }
+    restoreActivePrompt();
+  }, 100);
+}
+
+function renderMathFlashCard() {
+  const num = mathFlashNumbers[mathFlashIdx] || mathFlashNumbers[0];
+  const fullRows = Math.floor(num / 5);
+  const rem = num % 5;
+  const breakdownText = fullRows > 0
+    ? `${fullRows} 行滿（${fullRows * 5}）${rem > 0 ? ` + ${rem} 個` : ""}`
+    : `${rem} 個`;
+
+  mathEquationBar.innerHTML = `
+    <span style="font-size:15px; color:#546E7A;">閃卡 (${mathFlashIdx + 1}/${mathFlashNumbers.length})：</span>
+    <span style="font-size:36px; color:#1565C0; background:#E3F2FD; padding:2px 18px; border-radius:12px;">${num}</span>
+    <span style="font-size:15px; color:#37474F;">＝ ${breakdownText}</span>
+  `;
+
+  let html = `<div class="grid-5">`;
+  for (let i = 0; i < 20; i++) {
+    if (i === 10) {
+      html += `<div class="ten-frame-divider"></div>`;
+    }
+    const isFilled = i < num;
+    const cls = isFilled ? "cell highlight" : "cell math-slot-empty";
+    const inner = `<span class="cell-num-badge">${i + 1}</span>` + (isFilled ? getMathItemVisual("primary") : "");
+    html += `<div class="${cls}">${inner}</div>`;
+  }
+  html += `</div>`;
+  boardContainer.innerHTML = html;
+}
+
+// --- 子模式 2B：記憶數字代表（看數字排法後憑記憶點出來） ---
 function startMathRepViewing() {
   mathRepSelected = [];
   choicesArea.innerHTML = "";
-  renderMathRepBoard(true); // 顯示數字代表的圓點／圖案排法
-  const secs = Math.max(1, Math.min(30, parseFloat(viewSecInput.value) || 4));
+  renderMathRepBoard(true);
+  const secs = Math.max(0.5, Math.min(30, parseFloat(viewSecInput.value) || 3));
   startViewingCountdown(secs * 1000);
 }
 
@@ -1423,7 +1650,7 @@ function renderMathRepBoard(showPattern) {
     : `${rem} 個`;
 
   mathEquationBar.innerHTML = `
-    <span style="font-size:16px; color:#546E7A;">數字代表：</span>
+    <span style="font-size:16px; color:#546E7A;">記憶數字代表：</span>
     <span style="font-size:32px; color:#1565C0; background:#E3F2FD; padding:2px 16px; border-radius:12px;">${num}</span>
     <span style="font-size:15px; color:#37474F;">＝ ${breakdownText}</span>
   `;
@@ -1446,7 +1673,6 @@ function renderMathRepBoard(showPattern) {
         cls += " math-slot-empty";
       }
     } else {
-      // 記憶作答階段：讓小朋友點出剛剛亮起的 num 格
       cls += " clickable";
       if (isPicked) {
         cls += isTargetCell ? " selected" : " wrong-shake";
@@ -1474,7 +1700,6 @@ function handleMathRepCellTap(idx) {
     return;
   }
 
-  // 若點超過目標格數（例如 7 格排法卻點到第 8 格以後），溫柔提醒
   if (idx >= targetNum) {
     promptBanner.style.color = "#C62828";
     promptBanner.textContent = `數字「${targetNum}」只排到第 ${targetNum} 格喔，不用點這麼後面！`;
@@ -1511,7 +1736,7 @@ function handleMathRepCellTap(idx) {
   }
 }
 
-// --- 子模式 2B：20以內加減數十格陣 ---
+// --- 子模式 2C：20以內加減數十格陣 ---
 function renderMathAddSubBoard() {
   const p = currentMathProblem;
   const opSign = p.type === "add" ? "+" : "−";
@@ -1569,7 +1794,7 @@ function renderMathAddSubBoard() {
 }
 
 function handleMathGridTap(idx) {
-  if (phase !== "guessing" || isPaused || gameMode !== "math" || mathSubMode === "rep") return;
+  if (phase !== "guessing" || isPaused || gameMode !== "math" || mathSubMode === "rep" || mathSubMode === "flash") return;
   const p = currentMathProblem;
 
   if (p.type === "add") {
@@ -1617,7 +1842,7 @@ function renderMathChoices() {
 }
 
 function handleMathAnswerTap(chosenNum, cardEl) {
-  if (phase !== "guessing" || isPaused || gameMode !== "math" || mathSubMode === "rep") return;
+  if (phase !== "guessing" || isPaused || gameMode !== "math" || mathSubMode === "rep" || mathSubMode === "flash") return;
   const p = currentMathProblem;
 
   if (chosenNum === p.ans) {
@@ -1687,7 +1912,7 @@ function startMemoryViewingPhase() {
   selectedIndices = [];
   choicesArea.innerHTML = "";
   renderMemoryGrid({ hideMissing: false, faceDown: false });
-  const secs = Math.max(1, Math.min(30, parseFloat(viewSecInput.value) || 4));
+  const secs = Math.max(0.5, Math.min(30, parseFloat(viewSecInput.value) || 4));
   startViewingCountdown(secs * 1000);
 }
 
@@ -1899,10 +2124,11 @@ document.getElementById("btnOpenPhotos").addEventListener("click", () => {
 });
 function closePhotoModal() {
   document.getElementById("photoModal").classList.add("hidden");
+  syncModeUI();
   generateNewPattern();
 }
 function updatePhotoInfo() {
-  photoSourceInfo.textContent = `圖庫：內建圖案 (11) + ${customPhotos.length} 張相片`;
+  photoSourceInfo.textContent = `圖庫：內建圖案 (12) + ${customPhotos.length} 張相片`;
 }
 
 function handleLocalFiles(fileList) {
@@ -1921,6 +2147,7 @@ document.getElementById("localFolderInput").addEventListener("change", e => hand
 
 function clearCustomPhotos() {
   customPhotos = [];
+  selectedDotMorphKey = "svg:企鵝";
   updatePhotoInfo();
   document.getElementById("modalStatus").textContent = "已清除自訂相片。";
 }
