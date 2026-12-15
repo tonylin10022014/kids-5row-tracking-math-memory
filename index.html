@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>4歲眼球追視(黑點變企鵝) × 5個一行閃卡數學 × 照相機記憶</title>
+<title>4歲眼球追視 × 5個一行緊密十格陣數學 × 全盤成對記憶</title>
 <style>
   :root {
     --bg: #ECEFF1;          /* 護眼灰白主底色 */
@@ -81,8 +81,8 @@
     background: #FFF;
   }
   .seq-input {
-    width: 240px;
-    max-width: 42vw;
+    width: 220px;
+    max-width: 36vw;
     padding: 3px 7px;
     font-size: 12px;
     font-weight: bold;
@@ -223,10 +223,11 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
+    align-items: center;
     min-height: 0;
   }
 
-  /* 5個為一行網格 */
+  /* 通用 5個為一行網格 (記憶與尋寶模式) */
   .grid-5 {
     width: 100%;
     height: 100%;
@@ -235,6 +236,61 @@
     grid-auto-rows: 1fr;
     gap: clamp(6px, 1.1vh, 12px);
     min-height: 0;
+  }
+
+  /* ==========================================================================
+     數學專用：緊密相連的 5個一行十格陣（20格連成一體，前10與後10緊密分區）
+     ========================================================================== */
+  .math-tight-wrap {
+    width: min(100%, 760px);
+    height: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px; /* 上10格與下10格僅留4px緊密分界 */
+    min-height: 0;
+  }
+  .math-ten-block {
+    flex: 1 1 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 0px; /* 格子之間零間隙緊密相連 */
+    border: 3px solid #455A64;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #FFFFFF;
+  }
+  .math-cell {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border: 1px solid #90A4AE;
+    background: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 2px;
+    overflow: hidden;
+  }
+  .math-cell.clickable { cursor: pointer; }
+  .math-cell.highlight { background: #E8F5E9; }
+  .math-cell.selected { background: #E1F5FE; }
+  .math-cell.wrong-shake { background: #FFEBEE; }
+  .math-cell.missing { background: #FFF8E1; }
+  .math-cell.math-slot-empty { background: #F8FAFC; }
+  .math-cell.math-slot-active-hint { background: #FFFDE7; cursor: pointer; }
+  .math-cell img, .math-cell svg {
+    max-width: 76%;
+    max-height: 76%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    pointer-events: none;
   }
 
   /* 黑點追視 & 圖案追視的列容器 */
@@ -324,7 +380,6 @@
     object-fit: contain;
   }
 
-  /* 移動中的實心黑點（穿過指定格仔時會變成圖庫選定的圖案，例如企鵝） */
   .moving-black-dot {
     position: absolute;
     width: clamp(32px, 4.4vh, 46px);
@@ -396,15 +451,6 @@
   .cell.wrong-shake { background: #FFEBEE; border-color: #E53935; border-width: 4px; }
   .cell.missing { background: #FFF8E1; border: 3px dashed #FF9800; }
   .cell.facedown { background: linear-gradient(135deg, #607D8B, #455A64); border-color: #263238; }
-  .cell.math-slot-empty { background: #F0F4F7; border: 2px dashed #B0BEC5; }
-  .cell.math-slot-active-hint { background: #FFFDE7; border: 3px dashed #FBC02D; cursor: pointer; }
-
-  .ten-frame-divider {
-    grid-column: 1 / -1;
-    height: 5px;
-    background: repeating-linear-gradient(90deg, #78909C 0, #78909C 12px, transparent 12px, transparent 20px);
-    border-radius: 3px;
-  }
 
   .cell img, .cell svg {
     max-width: 72%;
@@ -427,8 +473,8 @@
   }
   .cell-num-badge {
     position: absolute;
-    top: 3px;
-    left: 6px;
+    top: 2px;
+    left: 5px;
     font-size: 10px;
     font-weight: bold;
     color: #90A4AE;
@@ -458,28 +504,39 @@
     background: #FFFFFF;
     border: 2px solid #90A4AE;
     border-radius: 12px;
-    padding: 4px 16px;
+    padding: 3px 14px;
     margin-bottom: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
     flex-wrap: wrap;
-    font-size: clamp(18px, 2.8vh, 28px);
+    font-size: clamp(17px, 2.6vh, 26px);
     font-weight: bold;
     color: #263238;
   }
   .sub-pill-btn {
-    padding: 3px 8px;
+    padding: 3px 7px;
     border-radius: 8px;
     border: 2px solid #90A4AE;
     background: #FFF;
     color: #263238;
     font-weight: bold;
     cursor: pointer;
-    font-size: 12px;
+    font-size: 11px;
   }
   .sub-pill-btn.active { background: #37474F; border-color: #263238; color: #FFF; }
+  .slot-pill-btn {
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 2px solid #90A4AE;
+    background: #FFF;
+    color: #263238;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 11px;
+  }
+  .slot-pill-btn.active { background: #0288D1; border-color: #01579B; color: #FFF; }
 
   .overlay-screen {
     position: absolute;
@@ -564,32 +621,28 @@
 
   <!-- 頂部控制列 (遊玩中自動鎖定非暫停按鈕，防止誤觸) -->
   <div class="top-bar">
-    <!-- 五大遊戲模式 -->
     <div class="ctrl-group">
       <span class="ctrl-label">模式:</span>
       <button class="pill-btn mode-active lockable" data-mode="blackdot">⚫ 黑點穿格追視</button>
       <button class="pill-btn lockable" data-mode="tracking">👀 圖案順序尋寶</button>
       <button class="pill-btn lockable" data-mode="math">🧮 5個一行數學</button>
-      <button class="pill-btn lockable" data-mode="samesame">👯 找兩個一樣</button>
+      <button class="pill-btn lockable" data-mode="samesame">👯 找兩個一樣(全成對)</button>
       <button class="pill-btn lockable" data-mode="missing">🔍 少了哪一個</button>
     </div>
 
-    <!-- 行數選擇 (固定 5 個為一行) -->
     <div class="ctrl-group" id="gridSelectorGroup">
       <span class="ctrl-label">網格(5個/行):</span>
-      <button class="pill-btn lockable" data-rows="1">1×5 (5)</button>
+      <button class="pill-btn lockable" data-rows="1">1×5</button>
       <button class="pill-btn active lockable" data-rows="2">2×5 (10)</button>
-      <button class="pill-btn lockable" data-rows="3">3×5 (15)</button>
+      <button class="pill-btn lockable" data-rows="3">3×5</button>
       <button class="pill-btn lockable" data-rows="4">4×5 (20)</button>
     </div>
 
-    <!-- 觀看／閃卡切換秒數 -->
     <div class="ctrl-group" id="viewTimeGroup">
       <span class="ctrl-label" id="viewTimeLabel">看圖(秒):</span>
       <input type="number" id="viewSecInput" class="time-input lockable" value="3" min="0.5" max="30" step="0.5" />
     </div>
 
-    <!-- 播放控制 -->
     <div class="ctrl-group">
       <button id="btnStart" class="action-btn btn-start">▶ 繼續</button>
       <button id="btnPause" class="action-btn btn-pause">⏸ 暫停</button>
@@ -628,7 +681,7 @@
       <!-- 暫停畫面 -->
       <div class="overlay-screen pause-overlay hidden" id="pauseOverlay">
         <div style="font-size: 34px; font-weight: bold; color: #FFCA28;">⏸ 遊戲暫停中（已解鎖上方設定）</div>
-        <div style="font-size: 16px; margin: 8px 0 16px;">現在可以安全更改模式、圖案、顏色、閃卡數字或秒數，或按繼續！</div>
+        <div style="font-size: 16px; margin: 8px 0 16px;">現在可以安全更改模式、儲存 5 組數字序列或設定，或按繼續！</div>
         <button class="action-btn btn-start" style="font-size: 17px; padding: 9px 22px;" onclick="resumeGame()">▶ 繼續遊戲</button>
       </div>
     </div>
@@ -642,7 +695,7 @@
     <div class="modal">
       <h2>🖼️ 加入自訂相片 (資料夾或 GitHub Token)</h2>
       <p style="font-size: 13px; color: #555; margin-top: -6px;">
-        加入的相片可用於記憶遊戲，也可在「黑點穿格追視」選為黑點變身的目標圖案！
+        加入的相片可用於全盤配對記憶遊戲，也可在「黑點穿格追視」選為黑點變身的目標圖案！
       </p>
 
       <label>方法 1：從本機加入相片或整個資料夾</label>
@@ -721,7 +774,7 @@ let dotAnimFrame = null;
 
 // 追視設定
 let selectedTrackColor = "green";
-let selectedDotMorphKey = "svg:企鵝"; // 黑點穿格後變身的圖案（預設企鵝，可從圖庫選）
+let selectedDotMorphKey = "svg:企鵝";
 let dotSpeed = "slow";
 let dotCatchMode = true;
 let dotFlashCells = [];
@@ -736,20 +789,56 @@ let trackingExpectedIndices = [];
 let trackingFoundIndices = [];
 let strictLeftToRight = true;
 
-// 數學模式狀態：'flash'(閃卡自訂20個排法) | 'rep'(記憶數字代表) | 'add' | 'sub' | 'mix'
-let mathSubMode = "flash";
+// ============================================================================
+// 數學模式：5組自訂20個數字序列自動儲存（localStorage）
+// ============================================================================
+const STORAGE_KEY_FLASH_SLOTS = "kids_math_flash_5_series_v1";
+const STORAGE_KEY_ACTIVE_SLOT = "kids_math_flash_active_slot_v1";
+
+const DEFAULT_5_SERIES = [
+  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+  [5, 10, 15, 20, 3, 8, 13, 18, 2, 7, 12, 17, 4, 9, 14, 19, 1, 6, 11, 16],
+  [6, 7, 8, 9, 11, 12, 13, 14, 16, 17, 18, 19, 7, 8, 9, 12, 13, 14, 17, 18],
+  [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19],
+  [10, 9, 10, 8, 10, 7, 10, 6, 15, 14, 15, 13, 15, 12, 20, 19, 20, 18, 17, 16]
+];
+
+let savedFlashSeriesList = (function loadSavedSeries() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_FLASH_SLOTS);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length === 5) return parsed;
+    }
+  } catch (e) {}
+  return DEFAULT_5_SERIES.map(arr => [...arr]);
+})();
+
+let activeSeriesSlot = (function loadActiveSlotIdx() {
+  const s = parseInt(localStorage.getItem(STORAGE_KEY_ACTIVE_SLOT) || "0", 10);
+  return (s >= 0 && s < 5) ? s : 0;
+})();
+
+function persistFlashSeries() {
+  try {
+    localStorage.setItem(STORAGE_KEY_FLASH_SLOTS, JSON.stringify(savedFlashSeriesList));
+    localStorage.setItem(STORAGE_KEY_ACTIVE_SLOT, String(activeSeriesSlot));
+  } catch (e) {}
+}
+
+let mathSubMode = "flash"; // "flash" | "rep" | "add" | "sub" | "mix"
 let mathVisualStyle = "dot"; // "dot" | "icon"
-let mathFlashNumbers = [3, 5, 7, 10, 12, 15, 8, 14, 19, 20];
 let mathFlashIdx = 0;
 let currentMathProblem = null;
 let mathRepSelected = [];
 
-// 記憶模式狀態
+// 記憶模式狀態（找兩個一樣：全盤填滿、所有卡片皆成對配對）
 let currentSlots = [];
-let pairIndices = [];
-let pairItem = null;
-let selectedIndices = [];
+let matchedPairIndices = []; // 已經配對成功的格子索引
+let selectedIndices = [];    // 目前翻開等待比對的 1~2 張卡片索引
 let hideCardsInSameSame = true;
+
+// 少了哪一個模式狀態
 let missingIndex = -1;
 let missingItem = null;
 let currentChoices = [];
@@ -860,7 +949,7 @@ btnPause.addEventListener("click", () => {
   isPaused = true;
   clearTimers();
   pauseOverlay.classList.remove("hidden");
-  promptBanner.textContent = "遊戲已暫停（上方設定與數字輸入已解鎖）";
+  promptBanner.textContent = "遊戲已暫停（上方設定與 5 組數字序列已解鎖）";
   updatePlayLockUI();
 });
 
@@ -1003,10 +1092,17 @@ function syncModeUI() {
       strictLeftToRight = e.target.checked;
     });
   } else if (gameMode === "math") {
-    const seqStr = mathFlashNumbers.join(", ");
+    const activeNums = savedFlashSeriesList[activeSeriesSlot] || [];
+    const seqStr = activeNums.join(", ");
+    let slotBtns = "";
+    for (let s = 0; s < 5; s++) {
+      slotBtns += `<button class="slot-pill-btn lockable ${activeSeriesSlot === s ? "active" : ""}" onclick="switchFlashSeriesSlot(${s})">組${s + 1}</button>`;
+    }
+
     const flashExtra = mathSubMode === "flash" ? `
-      <span style="margin-left:4px;">數字(最多20個):</span>
-      <input type="text" id="mathFlashListInput" class="seq-input lockable" value="${seqStr}" placeholder="例如: 3, 7, 10, 12, 15..." />
+      <span style="margin-left:4px;">已存序列:</span>
+      ${slotBtns}
+      <input type="text" id="mathFlashListInput" class="seq-input lockable" value="${seqStr}" placeholder="輸入最多20個數字，自動儲存" />
       <button class="sub-pill-btn lockable" onclick="randomize20FlashNumbers()">🎲 隨機20個</button>
     ` : "";
 
@@ -1023,8 +1119,11 @@ function syncModeUI() {
 
     const inp = document.getElementById("mathFlashListInput");
     if (inp) {
+      inp.addEventListener("input", () => {
+        parseMathFlashInput(false); // 即時自動儲存輸入內容
+      });
       inp.addEventListener("change", () => {
-        parseMathFlashInput();
+        parseMathFlashInput(true);
         mathFlashIdx = 0;
         renderMathFlashCard();
       });
@@ -1033,7 +1132,7 @@ function syncModeUI() {
     modeSubControls.innerHTML = `
       <label style="cursor:pointer; display:flex; align-items:center; gap:5px;">
         <input type="checkbox" class="lockable" id="chkHideCards" ${hideCardsInSameSame ? "checked" : ""} />
-        倒數後蓋起卡片（照相機記憶）
+        倒數後蓋起卡片（全盤成對記憶）
       </label>`;
     document.getElementById("chkHideCards").addEventListener("change", e => {
       hideCardsInSameSame = e.target.checked;
@@ -1042,6 +1141,15 @@ function syncModeUI() {
     modeSubControls.innerHTML = `<span>看清楚所有格子，找出哪一個不見了！</span>`;
   }
   updatePlayLockUI();
+}
+
+function switchFlashSeriesSlot(slotIdx) {
+  if (!isPaused && phase !== "idle") return;
+  activeSeriesSlot = slotIdx;
+  persistFlashSeries();
+  mathFlashIdx = 0;
+  syncModeUI();
+  renderMathFlashCard();
 }
 
 function setDotSpeed(spd) {
@@ -1068,7 +1176,7 @@ function setMathVisual(v) {
   }
 }
 
-function parseMathFlashInput() {
+function parseMathFlashInput(formatInputBox = true) {
   const inp = document.getElementById("mathFlashListInput");
   if (!inp) return;
   const nums = inp.value
@@ -1077,11 +1185,14 @@ function parseMathFlashInput() {
     .filter(n => !isNaN(n) && n >= 1 && n <= 20)
     .slice(0, 20);
   if (nums.length > 0) {
-    mathFlashNumbers = nums;
-  } else {
-    mathFlashNumbers = [5, 7, 10, 12, 15];
+    savedFlashSeriesList[activeSeriesSlot] = nums;
+    persistFlashSeries();
+    if (formatInputBox) inp.value = nums.join(", ");
+  } else if (formatInputBox) {
+    savedFlashSeriesList[activeSeriesSlot] = [5, 7, 10, 12, 15];
+    persistFlashSeries();
+    inp.value = savedFlashSeriesList[activeSeriesSlot].join(", ");
   }
-  inp.value = mathFlashNumbers.join(", ");
 }
 
 function randomize20FlashNumbers() {
@@ -1090,7 +1201,8 @@ function randomize20FlashNumbers() {
   for (let i = 0; i < 20; i++) {
     arr.push(Math.floor(Math.random() * 20) + 1);
   }
-  mathFlashNumbers = arr;
+  savedFlashSeriesList[activeSeriesSlot] = arr;
+  persistFlashSeries();
   const inp = document.getElementById("mathFlashListInput");
   if (inp) inp.value = arr.join(", ");
   mathFlashIdx = 0;
@@ -1208,11 +1320,12 @@ function restoreActivePrompt() {
     promptBanner.innerHTML = `綠點開始 ➔ 紅點結束！由左至右找出全部 <span class="target-badge">${renderItemVisual(trackingTarget)} ${trackingTarget.name}</span>（還差 ${leftCount} 個）`;
   } else if (gameMode === "math") {
     if (mathSubMode === "flash") {
-      const total = mathFlashNumbers.length;
-      const curNum = mathFlashNumbers[mathFlashIdx] || mathFlashNumbers[0];
+      const activeList = savedFlashSeriesList[activeSeriesSlot];
+      const total = activeList.length;
+      const curNum = activeList[mathFlashIdx] || activeList[0];
       const s = Math.max(0.5, Math.ceil(remainingMs / 100) / 10).toFixed(1);
       promptBanner.style.color = "#1565C0";
-      promptBanner.textContent = `閃卡排法播放中（第 ${mathFlashIdx + 1} / ${total} 張）：數字「${curNum}」（${s}秒後下一張）`;
+      promptBanner.textContent = `組${activeSeriesSlot + 1} 閃卡排法（第 ${mathFlashIdx + 1} / ${total} 張）：數字「${curNum}」（${s}秒後下一張）`;
       return;
     }
     const p = currentMathProblem;
@@ -1231,10 +1344,12 @@ function restoreActivePrompt() {
         : `拿走了 ${p.b} 個，還剩下多少個？請在下方點答案！`;
     }
   } else if (gameMode === "samesame") {
+    const totalPairs = currentSlots.length / 2;
+    const foundPairs = matchedPairIndices.length / 2;
     promptBanner.style.color = "#D84315";
     promptBanner.textContent = selectedIndices.length === 0
-      ? "請點選第 1 張相同的卡片！"
-      : "再點選第 2 張一模一樣的卡片！";
+      ? `找出所有一樣的卡片！已配對 ${foundPairs} / ${totalPairs} 對`
+      : `再點另一張一模一樣的卡片！（已配對 ${foundPairs} / ${totalPairs} 對）`;
   } else {
     promptBanner.style.color = "#D84315";
     promptBanner.textContent = "哪一個圖案不見了？請點下方卡片！";
@@ -1242,7 +1357,7 @@ function restoreActivePrompt() {
 }
 
 // ============================================================================
-// 模式 0：黑點穿格追視（穿過目標格後變成圖庫指定圖案，如企鵝）
+// 模式 0：黑點穿格追視
 // ============================================================================
 function setupBlackDotProblem() {
   dotFlashCells = [];
@@ -1311,7 +1426,6 @@ function positionBlackDotOnBoard(progress) {
     el.classList.toggle("active-box", i === currentIdx);
   });
 
-  // 黑點穿過指定目標格時，變成圖庫選定的圖案（例如企鵝）
   const isMorphed = dotCatchMode && dotFlashCells.includes(currentIdx) && !dotCaughtCells.includes(currentIdx);
   if (isMorphed) {
     if (!dotEl.classList.contains("morphed-icon")) {
@@ -1411,7 +1525,7 @@ function finishBlackDotRun() {
 }
 
 // ============================================================================
-// 模式 1：圖案順序尋寶（可選選中顏色）
+// 模式 1：圖案順序尋寶
 // ============================================================================
 function setupTrackingProblem() {
   const effectiveRows = Math.max(2, rows);
@@ -1529,18 +1643,36 @@ function handleTrackingTap(idx) {
 }
 
 // ============================================================================
-// 模式 2：5個一行數學（閃卡自訂20個排法 + 記憶數字代表 + 20以內加減數）
+// 模式 2：5個一行緊密十格陣數學（5組自動儲存閃卡 + 記憶排法 + 20內加減）
 // ============================================================================
+function renderTightMathGridHtml(cellRenderer) {
+  let html = `<div class="math-tight-wrap">`;
+  // 上半部 10 格（第 1、2 行，索引 0~9）
+  html += `<div class="math-ten-block">`;
+  for (let i = 0; i < 10; i++) {
+    html += cellRenderer(i);
+  }
+  html += `</div>`;
+  // 下半部 10 格（第 3、4 行，索引 10~19）
+  html += `<div class="math-ten-block">`;
+  for (let i = 10; i < 20; i++) {
+    html += cellRenderer(i);
+  }
+  html += `</div>`;
+  html += `</div>`;
+  return html;
+}
+
 function setupMathProblem() {
   if (mathSubMode === "flash") {
-    parseMathFlashInput();
+    parseMathFlashInput(true);
     mathFlashIdx = 0;
     startMathFlashSequence();
     return;
   }
 
   if (mathSubMode === "rep") {
-    const num = Math.floor(Math.random() * 19) + 2; // 2 ~ 20
+    const num = Math.floor(Math.random() * 19) + 2;
     currentMathProblem = { type: "rep", ans: num };
     startMathRepViewing();
     return;
@@ -1566,7 +1698,7 @@ function setupMathProblem() {
   restoreActivePrompt();
 }
 
-// --- 子模式 2A：閃卡數字排法（自訂最多 20 個數字，按設定秒數自動跳下一張） ---
+// --- 子模式 2A：閃卡數字排法（5組自動儲存，緊密十格陣顯示） ---
 function startMathFlashSequence() {
   phase = "viewing";
   const secs = Math.max(0.5, Math.min(30, parseFloat(viewSecInput.value) || 3));
@@ -1580,11 +1712,11 @@ function startMathFlashTick() {
   clearInterval(tickInterval);
   tickInterval = setInterval(() => {
     if (isPaused || gameMode !== "math" || mathSubMode !== "flash") return;
+    const activeList = savedFlashSeriesList[activeSeriesSlot];
     remainingMs -= 100;
     if (remainingMs <= 0) {
       mathFlashIdx += 1;
-      if (mathFlashIdx >= mathFlashNumbers.length) {
-        // 全部閃卡播放完畢，自動暫停並慶祝
+      if (mathFlashIdx >= activeList.length) {
         clearInterval(tickInterval);
         stars += 1;
         starsDisplay.textContent = `★ 星星: ${stars} | 第 ${roundNum} 關`;
@@ -1592,7 +1724,7 @@ function startMathFlashTick() {
         isPaused = true;
         phase = "idle";
         promptBanner.style.color = "#2E7D32";
-        promptBanner.textContent = `🎉 全部 ${mathFlashNumbers.length} 張數字閃卡播放完畢！按「▶ 開始」可再看一次！`;
+        promptBanner.textContent = `🎉 組${activeSeriesSlot + 1} 全部 ${activeList.length} 張閃卡播放完畢！按「▶ 開始」可再看一次！`;
         updatePlayLockUI();
         return;
       }
@@ -1605,7 +1737,8 @@ function startMathFlashTick() {
 }
 
 function renderMathFlashCard() {
-  const num = mathFlashNumbers[mathFlashIdx] || mathFlashNumbers[0];
+  const activeList = savedFlashSeriesList[activeSeriesSlot];
+  const num = activeList[mathFlashIdx] || activeList[0];
   const fullRows = Math.floor(num / 5);
   const rem = num % 5;
   const breakdownText = fullRows > 0
@@ -1613,26 +1746,20 @@ function renderMathFlashCard() {
     : `${rem} 個`;
 
   mathEquationBar.innerHTML = `
-    <span style="font-size:15px; color:#546E7A;">閃卡 (${mathFlashIdx + 1}/${mathFlashNumbers.length})：</span>
-    <span style="font-size:36px; color:#1565C0; background:#E3F2FD; padding:2px 18px; border-radius:12px;">${num}</span>
+    <span style="font-size:14px; color:#546E7A;">組${activeSeriesSlot + 1} 閃卡 (${mathFlashIdx + 1}/${activeList.length})：</span>
+    <span style="font-size:34px; color:#1565C0; background:#E3F2FD; padding:1px 16px; border-radius:10px;">${num}</span>
     <span style="font-size:15px; color:#37474F;">＝ ${breakdownText}</span>
   `;
 
-  let html = `<div class="grid-5">`;
-  for (let i = 0; i < 20; i++) {
-    if (i === 10) {
-      html += `<div class="ten-frame-divider"></div>`;
-    }
+  boardContainer.innerHTML = renderTightMathGridHtml(i => {
     const isFilled = i < num;
-    const cls = isFilled ? "cell highlight" : "cell math-slot-empty";
+    const cls = isFilled ? "math-cell highlight" : "math-cell math-slot-empty";
     const inner = `<span class="cell-num-badge">${i + 1}</span>` + (isFilled ? getMathItemVisual("primary") : "");
-    html += `<div class="${cls}">${inner}</div>`;
-  }
-  html += `</div>`;
-  boardContainer.innerHTML = html;
+    return `<div class="${cls}">${inner}</div>`;
+  });
 }
 
-// --- 子模式 2B：記憶數字代表（看數字排法後憑記憶點出來） ---
+// --- 子模式 2B：記憶數字代表 ---
 function startMathRepViewing() {
   mathRepSelected = [];
   choicesArea.innerHTML = "";
@@ -1650,19 +1777,15 @@ function renderMathRepBoard(showPattern) {
     : `${rem} 個`;
 
   mathEquationBar.innerHTML = `
-    <span style="font-size:16px; color:#546E7A;">記憶數字代表：</span>
-    <span style="font-size:32px; color:#1565C0; background:#E3F2FD; padding:2px 16px; border-radius:12px;">${num}</span>
-    <span style="font-size:15px; color:#37474F;">＝ ${breakdownText}</span>
+    <span style="font-size:15px; color:#546E7A;">記憶數字代表：</span>
+    <span style="font-size:30px; color:#1565C0; background:#E3F2FD; padding:1px 14px; border-radius:10px;">${num}</span>
+    <span style="font-size:14px; color:#37474F;">＝ ${breakdownText}</span>
   `;
 
-  let html = `<div class="grid-5">`;
-  for (let i = 0; i < 20; i++) {
-    if (i === 10) {
-      html += `<div class="ten-frame-divider"></div>`;
-    }
+  boardContainer.innerHTML = renderTightMathGridHtml(i => {
     const isTargetCell = i < num;
     const isPicked = mathRepSelected.includes(i);
-    let cls = "cell";
+    let cls = "math-cell";
     let inner = `<span class="cell-num-badge">${i + 1}</span>`;
 
     if (showPattern) {
@@ -1681,12 +1804,9 @@ function renderMathRepBoard(showPattern) {
         cls += " math-slot-empty";
       }
     }
-
     const clickAttr = (!showPattern && phase === "guessing") ? `onclick="handleMathRepCellTap(${i})"` : "";
-    html += `<div class="${cls}" ${clickAttr}>${inner}</div>`;
-  }
-  html += `</div>`;
-  boardContainer.innerHTML = html;
+    return `<div class="${cls}" ${clickAttr}>${inner}</div>`;
+  });
 }
 
 function handleMathRepCellTap(idx) {
@@ -1724,7 +1844,7 @@ function handleMathRepCellTap(idx) {
     roundNum += 1;
     starsDisplay.textContent = `★ 星星: ${stars} | 第 ${roundNum} 關`;
     promptBanner.style.color = "#2E7D32";
-    promptBanner.textContent = `完全正確！這就是「${targetNum}」的 5 個一行排法！★`;
+    promptBanner.textContent = `完全正確！這就是「${targetNum}」的 5 個一行緊密排法！★`;
     renderMathRepBoard(true);
     updatePlayLockUI();
 
@@ -1745,31 +1865,26 @@ function renderMathAddSubBoard() {
     <span>${opSign}</span>
     <span>${p.b}</span>
     <span>=</span>
-    <span style="color:#E65100; border-bottom: 3px solid #E65100; min-width: 40px; text-align:center;">
+    <span style="color:#E65100; border-bottom: 3px solid #E65100; min-width: 38px; text-align:center;">
       ${phase === "celebrating" ? p.ans : "?"}
     </span>
     <span style="font-size:13px; color:#546E7A; font-weight:normal;">（每行5格，兩行=10格）</span>
   `;
 
-  let html = `<div class="grid-5">`;
-  for (let i = 0; i < 20; i++) {
-    if (i === 10) {
-      html += `<div class="ten-frame-divider"></div>`;
-    }
-
+  boardContainer.innerHTML = renderTightMathGridHtml(i => {
     let cellHtml = `<span class="cell-num-badge">${i + 1}</span>`;
-    let cls = "cell";
+    let cls = "math-cell";
 
     if (p.type === "add") {
       if (i < p.a) {
         cls += " highlight";
-        cellHtml += `${getMathItemVisual("primary")}<div class="cell-label">${i + 1}</div>`;
+        cellHtml += getMathItemVisual("primary");
       } else if (i < p.a + p.placedCount) {
         cls += " selected";
-        cellHtml += `${getMathItemVisual("secondary")}<div class="cell-label">+${i - p.a + 1}</div>`;
+        cellHtml += getMathItemVisual("secondary");
       } else if (i < p.a + p.b) {
         cls += " math-slot-active-hint";
-        cellHtml += `<div style="font-size:22px; color:#F57C00; font-weight:bold;">+</div>`;
+        cellHtml += `<div style="font-size:20px; color:#F57C00; font-weight:bold;">+</div>`;
       } else {
         cls += " math-slot-empty";
       }
@@ -1778,19 +1893,17 @@ function renderMathAddSubBoard() {
       if (i < remainingApples) {
         const isNextToRemove = (i === remainingApples - 1) && (p.placedCount < p.b);
         cls += isNextToRemove ? " highlight math-slot-active-hint" : " highlight";
-        cellHtml += `${getMathItemVisual("primary")}<div class="cell-label">${i + 1}</div>`;
+        cellHtml += getMathItemVisual("primary");
       } else if (i < p.a) {
         cls += " missing";
-        cellHtml += `<div style="font-size:20px; color:#E53935; font-weight:bold;">✕</div>`;
+        cellHtml += `<div style="font-size:18px; color:#E53935; font-weight:bold;">✕</div>`;
       } else {
         cls += " math-slot-empty";
       }
     }
 
-    html += `<div class="${cls}" onclick="handleMathGridTap(${i})">${cellHtml}</div>`;
-  }
-  html += `</div>`;
-  boardContainer.innerHTML = html;
+    return `<div class="${cls}" onclick="handleMathGridTap(${i})">${cellHtml}</div>`;
+  });
 }
 
 function handleMathGridTap(idx) {
@@ -1867,29 +1980,30 @@ function handleMathAnswerTap(chosenNum, cardEl) {
 }
 
 // ============================================================================
-// 模式 3 & 4：瞬間記憶遊戲（找兩個一樣 / 少了哪一個）
+// 模式 3 & 4：瞬間記憶遊戲（找兩個一樣：全盤填滿、所有卡片皆成對配對）
 // ============================================================================
 function setupMemoryProblem() {
-  const totalCells = rows * COLS;
-  const activeCount = rows === 1 ? 5 : Math.max(5, Math.floor(totalCells * 0.7));
   const pool = shuffle(getPool());
 
   if (gameMode === "samesame") {
-    pairItem = pool[0];
-    const others = pool.slice(1, activeCount - 1);
-    while (others.length < activeCount - 2) {
-      others.push(pool[Math.floor(Math.random() * (pool.length - 1)) + 1]);
+    // 確保總格數為偶數，且每一格都填滿成對卡片（全部都有2張一樣）
+    let totalCells = rows * COLS;
+    if (totalCells % 2 !== 0) {
+      totalCells += 5; // 若選 1x5(5格) 自動用 2x5(10格=5對)，保證每一格都有配對
     }
-    const items = [pairItem, pairItem, ...others];
-    currentSlots = shuffle([...items, ...Array(totalCells - activeCount).fill(null)]);
+    const numPairs = totalCells / 2;
 
-    pairIndices = [];
-    currentSlots.forEach((it, idx) => {
-      if (it && it.name === pairItem.name && it.kind === pairItem.kind) {
-        pairIndices.push(idx);
-      }
-    });
+    const pairedCards = [];
+    for (let p = 0; p < numPairs; p++) {
+      const item = pool[p % pool.length];
+      pairedCards.push(item, item);
+    }
+    currentSlots = shuffle(pairedCards);
+    matchedPairIndices = [];
+    selectedIndices = [];
   } else {
+    const totalCells = rows * COLS;
+    const activeCount = rows === 1 ? 5 : Math.max(5, Math.floor(totalCells * 0.7));
     let chosen = pool.slice(0, activeCount);
     while (chosen.length < activeCount) {
       chosen.push(pool[Math.floor(Math.random() * pool.length)]);
@@ -1910,6 +2024,7 @@ function setupMemoryProblem() {
 
 function startMemoryViewingPhase() {
   selectedIndices = [];
+  matchedPairIndices = [];
   choicesArea.innerHTML = "";
   renderMemoryGrid({ hideMissing: false, faceDown: false });
   const secs = Math.max(0.5, Math.min(30, parseFloat(viewSecInput.value) || 4));
@@ -1943,7 +2058,7 @@ function updateCountdownText() {
   if (gameMode === "math" && mathSubMode === "rep") {
     promptBanner.textContent = `記住數字「${currentMathProblem.ans}」亮起的位置！(${s}秒)`;
   } else if (gameMode === "samesame") {
-    promptBanner.textContent = `記住哪兩張一模一樣！(${s}秒)`;
+    promptBanner.textContent = `記住全部 ${currentSlots.length / 2} 對卡片的位置！(${s}秒)`;
   } else {
     promptBanner.textContent = `用眼睛拍張照！(${s}秒)`;
   }
@@ -1954,7 +2069,7 @@ function runCurtainPhase() {
   if (gameMode === "math" && mathSubMode === "rep") {
     curtainSubText.textContent = `格子蓋起來囉！剛剛「${currentMathProblem.ans}」亮了哪幾格？`;
   } else if (gameMode === "samesame") {
-    curtainSubText.textContent = "卡片蓋起來囉！剛剛哪兩張是一樣的？";
+    curtainSubText.textContent = "全部卡片蓋起來囉！把一對一對找出來！";
   } else {
     curtainSubText.textContent = "有一個圖案躲起來囉！";
   }
@@ -1981,7 +2096,12 @@ function revealAfterCurtain() {
   }
 
   if (gameMode === "samesame") {
-    renderMemoryGrid({ hideMissing: false, faceDown: hideCardsInSameSame, clickable: true });
+    renderMemoryGrid({
+      hideMissing: false,
+      faceDown: hideCardsInSameSame,
+      clickable: true,
+      highlightIndices: matchedPairIndices
+    });
   } else {
     renderMemoryGrid({ hideMissing: true, faceDown: false, clickable: false });
     choicesArea.innerHTML = "";
@@ -1997,11 +2117,17 @@ function revealAfterCurtain() {
 
 function handleMemoryCellTap(idx) {
   if (phase !== "guessing" || isPaused || gameMode !== "samesame") return;
-  if (!currentSlots[idx]) return;
+  if (!currentSlots[idx] || matchedPairIndices.includes(idx)) return;
+  if (selectedIndices.length >= 2) return;
 
   if (selectedIndices.includes(idx)) {
     selectedIndices = selectedIndices.filter(i => i !== idx);
-    renderMemoryGrid({ hideMissing: false, faceDown: hideCardsInSameSame, clickable: true });
+    renderMemoryGrid({
+      hideMissing: false,
+      faceDown: hideCardsInSameSame,
+      clickable: true,
+      highlightIndices: matchedPairIndices
+    });
     restoreActivePrompt();
     return;
   }
@@ -2011,7 +2137,8 @@ function handleMemoryCellTap(idx) {
     hideMissing: false,
     faceDown: hideCardsInSameSame,
     clickable: true,
-    revealedIndices: selectedIndices
+    revealedIndices: [...matchedPairIndices, ...selectedIndices],
+    highlightIndices: matchedPairIndices
   });
 
   if (selectedIndices.length === 1) {
@@ -2020,37 +2147,66 @@ function handleMemoryCellTap(idx) {
   }
 
   const [a, b] = selectedIndices;
-  const isMatch = pairIndices.includes(a) && pairIndices.includes(b);
+  const itemA = currentSlots[a];
+  const itemB = currentSlots[b];
+  const isMatch = itemA && itemB && itemA.name === itemB.name && itemA.kind === itemB.kind;
 
   if (isMatch) {
-    phase = "celebrating";
-    stars += 1;
-    roundNum += 1;
-    starsDisplay.textContent = `★ 星星: ${stars} | 第 ${roundNum} 關`;
-    promptBanner.style.color = "#2E7D32";
-    promptBanner.textContent = `答對了！兩張都是「${pairItem.name}」！★`;
-    renderMemoryGrid({ hideMissing: false, faceDown: false, highlightIndices: pairIndices });
+    matchedPairIndices.push(a, b);
+    selectedIndices = [];
 
-    nextRoundTimeout = setTimeout(() => {
-      if (!isPaused) generateNewPattern();
-    }, 1800);
+    if (matchedPairIndices.length === currentSlots.length) {
+      // 全部配對完成！
+      phase = "celebrating";
+      stars += 1;
+      roundNum += 1;
+      starsDisplay.textContent = `★ 星星: ${stars} | 第 ${roundNum} 關`;
+      promptBanner.style.color = "#2E7D32";
+      promptBanner.textContent = `太厲害了！全部 ${currentSlots.length / 2} 對都配對成功！★`;
+      renderMemoryGrid({
+        hideMissing: false,
+        faceDown: false,
+        highlightIndices: matchedPairIndices
+      });
+
+      nextRoundTimeout = setTimeout(() => {
+        if (!isPaused) generateNewPattern();
+      }, 2000);
+    } else {
+      promptBanner.style.color = "#2E7D32";
+      promptBanner.textContent = `配對成功！「${itemA.name}」是一對的！繼續找下一對！`;
+      renderMemoryGrid({
+        hideMissing: false,
+        faceDown: hideCardsInSameSame,
+        clickable: true,
+        revealedIndices: matchedPairIndices,
+        highlightIndices: matchedPairIndices
+      });
+    }
   } else {
     promptBanner.style.color = "#C62828";
-    promptBanner.textContent = "這兩張不一樣喔，再試一次！";
+    promptBanner.textContent = "這兩張不一樣喔，記住位置再試一次！";
     renderMemoryGrid({
       hideMissing: false,
       faceDown: hideCardsInSameSame,
       clickable: false,
-      revealedIndices: selectedIndices,
+      revealedIndices: [...matchedPairIndices, ...selectedIndices],
+      highlightIndices: matchedPairIndices,
       wrongIndices: selectedIndices
     });
     setTimeout(() => {
       if (phase === "guessing" && !isPaused) {
         selectedIndices = [];
-        renderMemoryGrid({ hideMissing: false, faceDown: hideCardsInSameSame, clickable: true });
+        renderMemoryGrid({
+          hideMissing: false,
+          faceDown: hideCardsInSameSame,
+          clickable: true,
+          revealedIndices: matchedPairIndices,
+          highlightIndices: matchedPairIndices
+        });
         restoreActivePrompt();
       }
-    }, 950);
+    }, 900);
   }
 }
 
@@ -2087,9 +2243,10 @@ function renderMemoryGrid({
   let html = `<div class="grid-5">`;
   currentSlots.forEach((item, idx) => {
     const cls = ["cell"];
-    if (highlightIndices.includes(idx)) cls.push("highlight");
+    const isMatched = highlightIndices.includes(idx);
+    if (isMatched) cls.push("highlight");
     if (wrongIndices.includes(idx)) cls.push("wrong-shake");
-    if (selectedIndices.includes(idx) && !highlightIndices.includes(idx) && !wrongIndices.includes(idx)) {
+    if (selectedIndices.includes(idx) && !isMatched && !wrongIndices.includes(idx)) {
       cls.push("selected");
     }
 
@@ -2098,13 +2255,14 @@ function renderMemoryGrid({
       return;
     }
 
-    if (clickable) cls.push("clickable");
-    const clickAttr = clickable ? `onclick="handleMemoryCellTap(${idx})"` : "";
+    const canTap = clickable && !isMatched;
+    if (canTap) cls.push("clickable");
+    const clickAttr = canTap ? `onclick="handleMemoryCellTap(${idx})"` : "";
 
     if (hideMissing && idx === missingIndex) {
       cls.push("missing");
       html += `<div class="${cls.join(" ")}"><div class="q-mark">?</div></div>`;
-    } else if (faceDown && !revealedIndices.includes(idx)) {
+    } else if (faceDown && !revealedIndices.includes(idx) && !isMatched) {
       cls.push("facedown");
       html += `<div class="${cls.join(" ")}" ${clickAttr}><div class="card-back-star">★</div></div>`;
     } else {
