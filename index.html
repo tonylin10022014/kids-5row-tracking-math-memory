@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>4歲眼球追視 × 5個一行緊密十格陣數學 × 全盤成對記憶</title>
+<title>4歲眼球追視 × 5個一行緊密十格陣數學 × 112款圖案記憶</title>
 <style>
   :root {
     --bg: #ECEFF1;          /* 護眼灰白主底色 */
@@ -81,8 +81,8 @@
     background: #FFF;
   }
   .seq-input {
-    width: 220px;
-    max-width: 36vw;
+    width: 195px;
+    max-width: 32vw;
     padding: 3px 7px;
     font-size: 12px;
     font-weight: bold;
@@ -101,6 +101,7 @@
     background: #FFF;
     color: #263238;
     cursor: pointer;
+    max-width: 150px;
   }
 
   .action-btn {
@@ -147,8 +148,8 @@
   }
 
   .color-swatch {
-    width: 20px;
-    height: 20px;
+    width: 19px;
+    height: 19px;
     border-radius: 50%;
     border: 2px solid #90A4AE;
     cursor: pointer;
@@ -157,18 +158,18 @@
   }
   .color-swatch.selected-swatch {
     border: 3px solid #111111;
-    transform: scale(1.15);
+    transform: scale(1.16);
   }
 
   /* 題目提示區 */
   .prompt-banner {
     flex-shrink: 0;
-    margin: 6px 10px 4px;
-    font-size: clamp(16px, 2.3vw, 23px);
+    margin: 5px 10px 3px;
+    font-size: clamp(16px, 2.2vw, 22px);
     font-weight: bold;
     color: var(--blue);
     text-align: center;
-    min-height: 30px;
+    min-height: 28px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -227,7 +228,7 @@
     min-height: 0;
   }
 
-  /* 通用 5個為一行網格 (記憶與尋寶模式) */
+  /* 通用 5個為一行網格 */
   .grid-5 {
     width: 100%;
     height: 100%;
@@ -238,9 +239,7 @@
     min-height: 0;
   }
 
-  /* ==========================================================================
-     數學專用：緊密相連的 5個一行十格陣（20格連成一體，前10與後10緊密分區）
-     ========================================================================== */
+  /* 數學專用：緊密相連的 5個一行十格陣 */
   .math-tight-wrap {
     width: min(100%, 760px);
     height: 100%;
@@ -248,7 +247,7 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 4px; /* 上10格與下10格僅留4px緊密分界 */
+    gap: 4px;
     min-height: 0;
   }
   .math-ten-block {
@@ -257,7 +256,7 @@
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     grid-template-rows: repeat(2, 1fr);
-    gap: 0px; /* 格子之間零間隙緊密相連 */
+    gap: 0px;
     border: 3px solid #455A64;
     border-radius: 10px;
     overflow: hidden;
@@ -278,7 +277,7 @@
     overflow: hidden;
   }
   .math-cell.clickable { cursor: pointer; }
-  .math-cell.highlight { background: #E8F5E9; }
+  .math-cell.highlight { background: #F1F8E9; }
   .math-cell.selected { background: #E1F5FE; }
   .math-cell.wrong-shake { background: #FFEBEE; }
   .math-cell.missing { background: #FFF8E1; }
@@ -527,7 +526,7 @@
   }
   .sub-pill-btn.active { background: #37474F; border-color: #263238; color: #FFF; }
   .slot-pill-btn {
-    padding: 2px 7px;
+    padding: 2px 6px;
     border-radius: 6px;
     border: 2px solid #90A4AE;
     background: #FFF;
@@ -598,7 +597,9 @@
   .modal {
     background: #F7F9FA;
     border-radius: 18px;
-    max-width: 520px;
+    max-width: 680px;
+    max-height: 88dvh;
+    overflow-y: auto;
     width: 100%;
     padding: 20px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.3);
@@ -615,6 +616,30 @@
   }
   .modal-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
   .status-msg { margin-top: 10px; font-size: 13px; font-weight: bold; color: #2E7D32; }
+
+  /* 112款圖庫預覽網格 */
+  .gallery-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 8px;
+    max-height: 240px;
+    overflow-y: auto;
+    background: #FFF;
+    border: 2px solid #CFD8DC;
+    border-radius: 12px;
+    padding: 8px;
+    margin-top: 8px;
+  }
+  .gallery-thumb {
+    border: 1px solid #E0E0E0;
+    border-radius: 10px;
+    padding: 4px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: bold;
+    background: #FAFAFA;
+  }
+  .gallery-thumb svg, .gallery-thumb img { width: 42px; height: 42px; object-fit: contain; display: block; margin: 0 auto 2px; }
 </style>
 </head>
 <body>
@@ -648,14 +673,14 @@
       <button id="btnPause" class="action-btn btn-pause">⏸ 暫停</button>
       <button id="btnReplaySame" class="action-btn btn-replay lockable">🔁 重玩同題</button>
       <button id="btnAgain" class="action-btn btn-again lockable">✨ 下一題</button>
-      <button id="btnOpenPhotos" class="action-btn btn-photos lockable">🖼️ 相片/GitHub</button>
+      <button id="btnOpenPhotos" class="action-btn btn-photos lockable">🖼️ 圖庫(112)/相片</button>
       <button id="btnFullscreen" class="action-btn btn-full" onclick="toggleFullscreen()">⛶ 全螢幕</button>
     </div>
   </div>
 
   <!-- 狀態與子選項列 -->
   <div class="sub-bar">
-    <span id="photoSourceInfo">圖庫：內建圖案 (12) + 0 張相片</span>
+    <span id="photoSourceInfo">圖庫：內建幼兒圖案 (112款) + 0 張自訂相片</span>
     <span id="modeSubControls"></span>
     <span style="display:flex; align-items:center; gap:8px;">
       <span id="playLockBadge" class="lock-badge">🔒 遊玩鎖定中（按「⏸ 暫停」可調整設定）</span>
@@ -681,7 +706,7 @@
       <!-- 暫停畫面 -->
       <div class="overlay-screen pause-overlay hidden" id="pauseOverlay">
         <div style="font-size: 34px; font-weight: bold; color: #FFCA28;">⏸ 遊戲暫停中（已解鎖上方設定）</div>
-        <div style="font-size: 16px; margin: 8px 0 16px;">現在可以安全更改模式、儲存 5 組數字序列或設定，或按繼續！</div>
+        <div style="font-size: 16px; margin: 8px 0 16px;">現在可以安全更改模式、圓點顏色、自選圖案、5組數字或秒數，或按繼續！</div>
         <button class="action-btn btn-start" style="font-size: 17px; padding: 9px 22px;" onclick="resumeGame()">▶ 繼續遊戲</button>
       </div>
     </div>
@@ -690,12 +715,12 @@
     <div class="choices-area" id="choicesArea"></div>
   </div>
 
-  <!-- 相片資料夾與 GitHub Token 同步視窗 -->
+  <!-- 圖庫預覽 / 本機資料夾 / GitHub Token 同步視窗 -->
   <div class="modal-backdrop hidden" id="photoModal">
     <div class="modal">
-      <h2>🖼️ 加入自訂相片 (資料夾或 GitHub Token)</h2>
+      <h2>🖼️ 幼兒專屬圖庫（112款內建圖案 ＋ 自訂相片）</h2>
       <p style="font-size: 13px; color: #555; margin-top: -6px;">
-        加入的相片可用於全盤配對記憶遊戲，也可在「黑點穿格追視」選為黑點變身的目標圖案！
+        所有圖案皆可用於「數學十格陣自選圖」、「黑點追視變身圖案」及「記憶配對遊戲」。
       </p>
 
       <label>方法 1：從本機加入相片或整個資料夾</label>
@@ -707,8 +732,6 @@
         <button class="action-btn" style="background:#78909C" onclick="clearCustomPhotos()">清除自訂相片</button>
       </div>
 
-      <hr style="margin: 14px 0; border: none; border-top: 1px solid #DDD;" />
-
       <label>方法 2：GitHub Token 雲端同步（選填）</label>
       <input type="password" id="ghTokenInput" placeholder="GitHub Token (ghp_...)" />
       <div class="modal-row" style="margin-top: 8px;">
@@ -719,8 +742,10 @@
         <button class="action-btn btn-photos" onclick="loadFromGitHub()">⬇️ 從 GitHub 讀取相片</button>
         <button class="action-btn btn-again" onclick="uploadSelectedToGitHub()">⬆️ 上傳本機相片到 GitHub</button>
       </div>
-
       <div class="status-msg" id="modalStatus"></div>
+
+      <label style="margin-top: 12px;">內建 112 款適合 4 歲幼兒的日常圖案總覽：</label>
+      <div class="gallery-preview-grid" id="galleryPreviewGrid"></div>
 
       <div style="text-align: right; margin-top: 14px;">
         <button class="action-btn" style="background:#37474F" onclick="closePhotoModal()">完成並關閉</button>
@@ -729,24 +754,143 @@
   </div>
 
 <script>
+// ============================================================================
+// 112 款適合 4 歲幼兒的清晰高對比日常圖案庫
+// ============================================================================
 const BUILTIN_SVGS = {
+  // --- 1. 動物類 (22款) ---
   "企鵝": `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="68" rx="34" ry="42" fill="#263238" stroke="#111" stroke-width="4"/><ellipse cx="60" cy="74" rx="22" ry="32" fill="#FFFFFF"/><ellipse cx="26" cy="68" rx="9" ry="22" transform="rotate(18 26 68)" fill="#263238" stroke="#111" stroke-width="3"/><ellipse cx="94" cy="68" rx="9" ry="22" transform="rotate(-18 94 68)" fill="#263238" stroke="#111" stroke-width="3"/><circle cx="60" cy="34" r="24" fill="#263238" stroke="#111" stroke-width="4"/><circle cx="51" cy="30" r="6" fill="#FFF"/><circle cx="52" cy="30" r="3" fill="#000"/><circle cx="69" cy="30" r="6" fill="#FFF"/><circle cx="68" cy="30" r="3" fill="#000"/><polygon points="50,38 70,38 60,50" fill="#FF9800" stroke="#E65100" stroke-width="2"/><ellipse cx="45" cy="108" rx="12" ry="6" fill="#FF9800" stroke="#E65100" stroke-width="2"/><ellipse cx="75" cy="108" rx="12" ry="6" fill="#FF9800" stroke="#E65100" stroke-width="2"/></svg>`,
   "乳牛": `<svg viewBox="0 0 120 120"><ellipse cx="24" cy="42" rx="16" ry="10" fill="#FFF" stroke="#222" stroke-width="4"/><ellipse cx="96" cy="42" rx="16" ry="10" fill="#FFF" stroke="#222" stroke-width="4"/><polygon points="34,32 42,10 50,28" fill="#FFD54F" stroke="#222" stroke-width="4"/><polygon points="86,32 78,10 70,28" fill="#FFD54F" stroke="#222" stroke-width="4"/><circle cx="60" cy="60" r="38" fill="#FFF" stroke="#222" stroke-width="4"/><circle cx="44" cy="42" r="12" fill="#222"/><ellipse cx="60" cy="76" rx="30" ry="20" fill="#F48FB1" stroke="#222" stroke-width="4"/><circle cx="48" cy="76" r="4" fill="#880E4F"/><circle cx="72" cy="76" r="4" fill="#880E4F"/><circle cx="46" cy="52" r="5" fill="#222"/><circle cx="74" cy="52" r="5" fill="#222"/></svg>`,
-  "汽車": `<svg viewBox="0 0 120 120"><polygon points="28,58 40,30 80,30 92,58" fill="#E53935" stroke="#222" stroke-width="4"/><polygon points="36,56 44,36 58,36 58,56" fill="#B3E5FC" stroke="#222" stroke-width="2"/><polygon points="62,56 62,36 76,36 84,56" fill="#B3E5FC" stroke="#222" stroke-width="2"/><rect x="12" y="56" width="96" height="28" rx="8" fill="#F44336" stroke="#222" stroke-width="4"/><circle cx="34" cy="86" r="14" fill="#263238" stroke="#000" stroke-width="4"/><circle cx="34" cy="86" r="6" fill="#CFD8DC"/><circle cx="86" cy="86" r="14" fill="#263238" stroke="#000" stroke-width="4"/><circle cx="86" cy="86" r="6" fill="#CFD8DC"/></svg>`,
-  "太陽": `<svg viewBox="0 0 120 120"><g stroke="#FF9800" stroke-width="6" stroke-linecap="round"><line x1="60" y1="8" x2="60" y2="24"/><line x1="60" y1="96" x2="60" y2="112"/><line x1="8" y1="60" x2="24" y2="60"/><line x1="96" y1="60" x2="112" y2="60"/><line x1="23" y1="23" x2="35" y2="35"/><line x1="85" y1="85" x2="97" y2="97"/><line x1="97" y1="23" x2="85" y2="35"/><line x1="35" y1="85" x2="23" y2="97"/></g><circle cx="60" cy="60" r="30" fill="#FFEB3B" stroke="#F57C00" stroke-width="4"/><circle cx="50" cy="54" r="4" fill="#4E342E"/><circle cx="70" cy="54" r="4" fill="#4E342E"/><path d="M48 66 Q60 78 72 66" fill="none" stroke="#4E342E" stroke-width="4" stroke-linecap="round"/></svg>`,
-  "大樹": `<svg viewBox="0 0 120 120"><rect x="48" y="68" width="24" height="42" fill="#795548" stroke="#222" stroke-width="4"/><circle cx="40" cy="56" r="24" fill="#43A047" stroke="#1B5E20" stroke-width="4"/><circle cx="80" cy="56" r="24" fill="#43A047" stroke="#1B5E20" stroke-width="4"/><circle cx="60" cy="36" r="28" fill="#4CAF50" stroke="#1B5E20" stroke-width="4"/></svg>`,
-  "房子": `<svg viewBox="0 0 120 120"><rect x="24" y="54" width="72" height="54" fill="#FFF59D" stroke="#222" stroke-width="4"/><polygon points="14,56 60,16 106,56" fill="#E53935" stroke="#222" stroke-width="4"/><rect x="50" y="74" width="20" height="34" fill="#6D4C41" stroke="#222" stroke-width="4"/><rect x="32" y="64" width="14" height="14" fill="#81D4FA" stroke="#222" stroke-width="2"/><rect x="74" y="64" width="14" height="14" fill="#81D4FA" stroke="#222" stroke-width="2"/></svg>`,
-  "帆船": `<svg viewBox="0 0 120 120"><line x1="58" y1="16" x2="58" y2="76" stroke="#4E342E" stroke-width="5"/><polygon points="60,18 102,70 60,70" fill="#FF7043" stroke="#222" stroke-width="4"/><polygon points="16,74 104,74 88,102 32,102" fill="#1E88E5" stroke="#222" stroke-width="4"/></svg>`,
-  "星星": `<svg viewBox="0 0 120 120"><polygon points="60,10 74,44 110,46 82,70 91,106 60,86 29,106 38,70 10,46 46,44" fill="#FFD600" stroke="#F57F17" stroke-width="4"/></svg>`,
+  "小豬": `<svg viewBox="0 0 120 120"><polygon points="24,38 30,12 50,28" fill="#F48FB1" stroke="#222" stroke-width="4"/><polygon points="96,38 90,12 70,28" fill="#F48FB1" stroke="#222" stroke-width="4"/><circle cx="60" cy="64" r="40" fill="#F8BBD0" stroke="#222" stroke-width="4"/><ellipse cx="60" cy="72" rx="18" ry="13" fill="#F06292" stroke="#222" stroke-width="3"/><circle cx="53" cy="72" r="3.5" fill="#880E4F"/><circle cx="67" cy="72" r="3.5" fill="#880E4F"/><circle cx="44" cy="52" r="5" fill="#222"/><circle cx="76" cy="52" r="5" fill="#222"/></svg>`,
+  "小狗": `<svg viewBox="0 0 120 120"><ellipse cx="26" cy="56" rx="12" ry="26" transform="rotate(15 26 56)" fill="#6D4C41" stroke="#222" stroke-width="4"/><ellipse cx="94" cy="56" rx="12" ry="26" transform="rotate(-15 94 56)" fill="#6D4C41" stroke="#222" stroke-width="4"/><circle cx="60" cy="60" r="36" fill="#D7CCC8" stroke="#222" stroke-width="4"/><circle cx="46" cy="50" r="5" fill="#222"/><circle cx="74" cy="50" r="5" fill="#222"/><ellipse cx="60" cy="66" rx="9" ry="6" fill="#222"/><path d="M52 76 Q60 86 68 76" fill="none" stroke="#222" stroke-width="4" stroke-linecap="round"/></svg>`,
+  "小貓": `<svg viewBox="0 0 120 120"><polygon points="24,48 30,14 52,34" fill="#FFB74D" stroke="#222" stroke-width="4"/><polygon points="96,48 90,14 68,34" fill="#FFB74D" stroke="#222" stroke-width="4"/><circle cx="60" cy="64" r="36" fill="#FFE082" stroke="#222" stroke-width="4"/><circle cx="46" cy="56" r="5" fill="#222"/><circle cx="74" cy="56" r="5" fill="#222"/><polygon points="55,66 65,66 60,73" fill="#F06292"/><line x1="18" y1="64" x2="40" y2="68" stroke="#222" stroke-width="3"/><line x1="18" y1="76" x2="40" y2="74" stroke="#222" stroke-width="3"/><line x1="102" y1="64" x2="80" y2="68" stroke="#222" stroke-width="3"/><line x1="102" y1="76" x2="80" y2="74" stroke="#222" stroke-width="3"/></svg>`,
+  "白兔": `<svg viewBox="0 0 120 120"><ellipse cx="44" cy="32" rx="10" ry="26" fill="#FFF" stroke="#222" stroke-width="4"/><ellipse cx="76" cy="32" rx="10" ry="26" fill="#FFF" stroke="#222" stroke-width="4"/><ellipse cx="44" cy="32" rx="5" ry="18" fill="#F8BBD0"/><ellipse cx="76" cy="32" rx="5" ry="18" fill="#F8BBD0"/><circle cx="60" cy="74" r="34" fill="#FFF" stroke="#222" stroke-width="4"/><circle cx="48" cy="66" r="5" fill="#E53935"/><circle cx="72" cy="66" r="5" fill="#E53935"/><polygon points="56,76 64,76 60,82" fill="#F06292"/></svg>`,
+  "熊貓": `<svg viewBox="0 0 120 120"><circle cx="28" cy="30" r="14" fill="#222"/><circle cx="92" cy="30" r="14" fill="#222"/><circle cx="60" cy="64" r="38" fill="#FFF" stroke="#222" stroke-width="4"/><ellipse cx="44" cy="58" rx="11" ry="14" transform="rotate(-15 44 58)" fill="#222"/><ellipse cx="76" cy="58" rx="11" ry="14" transform="rotate(15 76 58)" fill="#222"/><circle cx="45" cy="56" r="4" fill="#FFF"/><circle cx="75" cy="56" r="4" fill="#FFF"/><ellipse cx="60" cy="74" rx="8" ry="5" fill="#222"/></svg>`,
+  "獅子": `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="#EF6C00" stroke="#222" stroke-width="4"/><circle cx="60" cy="62" r="31" fill="#FFD54F" stroke="#222" stroke-width="3"/><circle cx="48" cy="54" r="5" fill="#222"/><circle cx="72" cy="54" r="5" fill="#222"/><polygon points="54,64 66,64 60,72" fill="#6D4C41"/></svg>`,
+  "大象": `<svg viewBox="0 0 120 120"><ellipse cx="26" cy="58" rx="18" ry="26" fill="#90A4AE" stroke="#222" stroke-width="4"/><ellipse cx="94" cy="58" rx="18" ry="26" fill="#90A4AE" stroke="#222" stroke-width="4"/><circle cx="60" cy="56" r="32" fill="#B0BEC5" stroke="#222" stroke-width="4"/><path d="M52 64 L52 98 Q52 108 64 106 L68 96" fill="none" stroke="#78909C" stroke-width="14" stroke-linecap="round"/><circle cx="48" cy="48" r="4" fill="#222"/><circle cx="72" cy="48" r="4" fill="#222"/></svg>`,
+  "青蛙": `<svg viewBox="0 0 120 120"><circle cx="38" cy="34" r="14" fill="#66BB6A" stroke="#222" stroke-width="4"/><circle cx="82" cy="34" r="14" fill="#66BB6A" stroke="#222" stroke-width="4"/><circle cx="38" cy="34" r="6" fill="#FFF"/><circle cx="82" cy="34" r="6" fill="#FFF"/><circle cx="38" cy="34" r="3" fill="#000"/><circle cx="82" cy="34" r="3" fill="#000"/><ellipse cx="60" cy="68" rx="42" ry="30" fill="#81C784" stroke="#222" stroke-width="4"/><path d="M36 72 Q60 90 84 72" fill="none" stroke="#1B5E20" stroke-width="4" stroke-linecap="round"/></svg>`,
+  "小雞": `<svg viewBox="0 0 120 120"><circle cx="60" cy="64" r="38" fill="#FFEE58" stroke="#222" stroke-width="4"/><polygon points="52,66 68,66 60,78" fill="#FF9800" stroke="#222" stroke-width="2"/><circle cx="46" cy="54" r="5" fill="#222"/><circle cx="74" cy="54" r="5" fill="#222"/><path d="M54 26 Q60 14 66 26" fill="none" stroke="#FF9800" stroke-width="4"/></svg>`,
+  "鴨子": `<svg viewBox="0 0 120 120"><ellipse cx="64" cy="76" rx="36" ry="24" fill="#FFF176" stroke="#222" stroke-width="4"/><circle cx="46" cy="42" r="20" fill="#FFF176" stroke="#222" stroke-width="4"/><polygon points="14,42 32,36 32,48" fill="#FF9800" stroke="#222" stroke-width="3"/><circle cx="42" cy="38" r="4" fill="#222"/></svg>`,
   "小魚": `<svg viewBox="0 0 120 120"><polygon points="32,60 10,36 10,84" fill="#FF9800" stroke="#222" stroke-width="4"/><ellipse cx="66" cy="60" rx="40" ry="26" fill="#29B6F6" stroke="#222" stroke-width="4"/><circle cx="84" cy="52" r="6" fill="#FFF" stroke="#222" stroke-width="2"/><circle cx="86" cy="52" r="3" fill="#000"/></svg>`,
+  "鯨魚": `<svg viewBox="0 0 120 120"><path d="M18 72 Q18 36 62 36 Q102 36 102 68 Q102 88 60 88 Q18 88 18 72 Z" fill="#1E88E5" stroke="#222" stroke-width="4"/><polygon points="98,64 114,48 114,80" fill="#1E88E5" stroke="#222" stroke-width="3"/><path d="M56 36 L56 16 M56 20 L46 12 M56 20 L66 12" stroke="#4FC3F7" stroke-width="4" stroke-linecap="round"/><circle cx="36" cy="60" r="4" fill="#FFF"/></svg>`,
+  "螃蟹": `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="68" rx="34" ry="22" fill="#EF5350" stroke="#222" stroke-width="4"/><circle cx="26" cy="36" r="12" fill="#EF5350" stroke="#222" stroke-width="3"/><circle cx="94" cy="36" r="12" fill="#EF5350" stroke="#222" stroke-width="3"/><line x1="48" y1="48" x2="44" y2="32" stroke="#222" stroke-width="4"/><line x1="72" y1="48" x2="76" y2="32" stroke="#222" stroke-width="4"/><circle cx="44" cy="30" r="5" fill="#FFF" stroke="#222" stroke-width="2"/><circle cx="76" cy="30" r="5" fill="#FFF" stroke="#222" stroke-width="2"/></svg>`,
+  "烏龜": `<svg viewBox="0 0 120 120"><ellipse cx="22" cy="72" rx="14" ry="10" fill="#81C784" stroke="#222" stroke-width="3"/><rect x="38" y="80" width="12" height="16" rx="4" fill="#81C784" stroke="#222" stroke-width="3"/><rect x="74" y="80" width="12" height="16" rx="4" fill="#81C784" stroke="#222" stroke-width="3"/><path d="M30 78 A34 34 0 0 1 98 78 Z" fill="#2E7D32" stroke="#222" stroke-width="4"/><circle cx="18" cy="69" r="3" fill="#000"/></svg>`,
+  "蝴蝶": `<svg viewBox="0 0 120 120"><ellipse cx="36" cy="44" rx="22" ry="18" fill="#FF80AB" stroke="#222" stroke-width="3"/><ellipse cx="84" cy="44" rx="22" ry="18" fill="#FF80AB" stroke="#222" stroke-width="3"/><ellipse cx="38" cy="76" rx="18" ry="15" fill="#FFD54F" stroke="#222" stroke-width="3"/><ellipse cx="82" cy="76" rx="18" ry="15" fill="#FFD54F" stroke="#222" stroke-width="3"/><rect x="55" y="28" width="10" height="64" rx="5" fill="#4E342E"/></svg>`,
+  "蜜蜂": `<svg viewBox="0 0 120 120"><ellipse cx="46" cy="32" rx="14" ry="18" fill="#E1F5FE" stroke="#222" stroke-width="3"/><ellipse cx="74" cy="32" rx="14" ry="18" fill="#E1F5FE" stroke="#222" stroke-width="3"/><ellipse cx="60" cy="66" rx="36" ry="24" fill="#FFD600" stroke="#222" stroke-width="4"/><rect x="46" y="43" width="8" height="46" fill="#222"/><rect x="66" y="43" width="8" height="46" fill="#222"/></svg>`,
+  "瓢蟲": `<svg viewBox="0 0 120 120"><circle cx="60" cy="30" r="14" fill="#222"/><circle cx="60" cy="68" r="34" fill="#E53935" stroke="#222" stroke-width="4"/><line x1="60" y1="34" x2="60" y2="102" stroke="#222" stroke-width="4"/><circle cx="44" cy="56" r="6" fill="#222"/><circle cx="76" cy="56" r="6" fill="#222"/><circle cx="46" cy="80" r="6" fill="#222"/><circle cx="74" cy="80" r="6" fill="#222"/></svg>`,
+  "蝸牛": `<svg viewBox="0 0 120 120"><path d="M20 88 L98 88 Q106 88 104 76 L96 58" fill="none" stroke="#A5D6A7" stroke-width="14" stroke-linecap="round"/><circle cx="54" cy="64" r="26" fill="#FFCC80" stroke="#222" stroke-width="4"/><path d="M54 64 m-14 0 a14 14 0 1 0 28 0 a10 10 0 1 0 -20 0" fill="none" stroke="#E65100" stroke-width="3"/></svg>`,
+  "恐龍": `<svg viewBox="0 0 120 120"><path d="M36 96 L36 62 Q36 24 66 24 L82 24 L82 44 L64 44 L64 62 L84 62 L84 96 Z" fill="#4CAF50" stroke="#222" stroke-width="4"/><polygon points="22,60 36,52 36,68" fill="#FF9800"/><polygon points="22,78 36,70 36,86" fill="#FF9800"/><circle cx="72" cy="32" r="4" fill="#FFF"/></svg>`,
+  "貓頭鷹": `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="64" rx="34" ry="42" fill="#8D6E63" stroke="#222" stroke-width="4"/><circle cx="46" cy="48" r="13" fill="#FFF" stroke="#222" stroke-width="3"/><circle cx="74" cy="48" r="13" fill="#FFF" stroke="#222" stroke-width="3"/><circle cx="46" cy="48" r="5" fill="#000"/><circle cx="74" cy="48" r="5" fill="#000"/><polygon points="54,58 66,58 60,70" fill="#FFB300"/></svg>`,
+
+  // --- 2. 交通工具 (14款) ---
+  "汽車": `<svg viewBox="0 0 120 120"><polygon points="28,58 40,30 80,30 92,58" fill="#E53935" stroke="#222" stroke-width="4"/><polygon points="36,56 44,36 58,36 58,56" fill="#B3E5FC" stroke="#222" stroke-width="2"/><polygon points="62,56 62,36 76,36 84,56" fill="#B3E5FC" stroke="#222" stroke-width="2"/><rect x="12" y="56" width="96" height="28" rx="8" fill="#F44336" stroke="#222" stroke-width="4"/><circle cx="34" cy="86" r="14" fill="#263238" stroke="#000" stroke-width="4"/><circle cx="86" cy="86" r="14" fill="#263238" stroke="#000" stroke-width="4"/></svg>`,
+  "巴士": `<svg viewBox="0 0 120 120"><rect x="14" y="28" width="92" height="58" rx="10" fill="#FFB300" stroke="#222" stroke-width="4"/><rect x="22" y="38" width="20" height="20" fill="#E1F5FE" stroke="#222" stroke-width="2"/><rect x="50" y="38" width="20" height="20" fill="#E1F5FE" stroke="#222" stroke-width="2"/><rect x="78" y="38" width="20" height="20" fill="#E1F5FE" stroke="#222" stroke-width="2"/><circle cx="34" cy="88" r="12" fill="#263238" stroke="#000" stroke-width="4"/><circle cx="86" cy="88" r="12" fill="#263238" stroke="#000" stroke-width="4"/></svg>`,
+  "火車": `<svg viewBox="0 0 120 120"><rect x="26" y="24" width="14" height="22" fill="#455A64" stroke="#222" stroke-width="3"/><rect x="56" y="28" width="44" height="56" fill="#1E88E5" stroke="#222" stroke-width="4"/><rect x="20" y="46" width="44" height="38" fill="#E53935" stroke="#222" stroke-width="4"/><rect x="66" y="36" width="24" height="20" fill="#FFF"/><circle cx="34" cy="88" r="12" fill="#263238"/><circle cx="64" cy="88" r="12" fill="#263238"/><circle cx="90" cy="88" r="12" fill="#263238"/></svg>`,
+  "飛機": `<svg viewBox="0 0 120 120"><polygon points="60,12 72,50 110,64 110,76 72,70 72,96 88,106 88,112 60,106 32,112 32,106 48,96 48,70 10,76 10,64 48,50" fill="#42A5F5" stroke="#222" stroke-width="4"/></svg>`,
+  "直升機": `<svg viewBox="0 0 120 120"><line x1="20" y1="24" x2="100" y2="24" stroke="#222" stroke-width="6" stroke-linecap="round"/><line x1="60" y1="24" x2="60" y2="40" stroke="#222" stroke-width="5"/><ellipse cx="56" cy="62" rx="34" ry="22" fill="#FDD835" stroke="#222" stroke-width="4"/><rect x="86" y="56" width="26" height="10" fill="#FDD835" stroke="#222" stroke-width="3"/><line x1="34" y1="94" x2="82" y2="94" stroke="#222" stroke-width="5" stroke-linecap="round"/></svg>`,
+  "帆船": `<svg viewBox="0 0 120 120"><line x1="58" y1="16" x2="58" y2="76" stroke="#4E342E" stroke-width="5"/><polygon points="60,18 102,70 60,70" fill="#FF7043" stroke="#222" stroke-width="4"/><polygon points="16,74 104,74 88,102 32,102" fill="#1E88E5" stroke="#222" stroke-width="4"/></svg>`,
+  "輪船": `<svg viewBox="0 0 120 120"><rect x="36" y="34" width="48" height="28" fill="#FFF" stroke="#222" stroke-width="4"/><rect x="48" y="18" width="12" height="16" fill="#E53935" stroke="#222" stroke-width="3"/><polygon points="14,62 106,62 92,96 28,96" fill="#37474F" stroke="#222" stroke-width="4"/></svg>`,
+  "火箭": `<svg viewBox="0 0 120 120"><path d="M60 12 Q84 36 80 82 L40 82 Q36 36 60 12 Z" fill="#ECEFF1" stroke="#222" stroke-width="4"/><polygon points="60,12 72,30 48,30" fill="#E53935"/><polygon points="40,64 22,88 40,82" fill="#E53935" stroke="#222" stroke-width="3"/><polygon points="80,64 98,88 80,82" fill="#E53935" stroke="#222" stroke-width="3"/><circle cx="60" cy="52" r="10" fill="#29B6F6" stroke="#222" stroke-width="3"/><polygon points="48,82 72,82 60,108" fill="#FF9800"/></svg>`,
+  "單車": `<svg viewBox="0 0 120 120"><circle cx="30" cy="78" r="20" fill="none" stroke="#222" stroke-width="5"/><circle cx="90" cy="78" r="20" fill="none" stroke="#222" stroke-width="5"/><polyline points="30,78 52,50 80,50 90,78" fill="none" stroke="#E53935" stroke-width="5"/><line x1="52" y1="50" x2="60" y2="78" stroke="#E53935" stroke-width="5"/></svg>`,
+  "警車": `<svg viewBox="0 0 120 120"><rect x="52" y="20" width="16" height="10" rx="3" fill="#E53935" stroke="#222" stroke-width="2"/><polygon points="28,58 40,30 80,30 92,58" fill="#263238" stroke="#222" stroke-width="4"/><rect x="12" y="56" width="96" height="28" rx="8" fill="#FFFFFF" stroke="#222" stroke-width="4"/><circle cx="34" cy="86" r="14" fill="#263238"/><circle cx="86" cy="86" r="14" fill="#263238"/></svg>`,
+  "消防車": `<svg viewBox="0 0 120 120"><rect x="14" y="34" width="92" height="50" rx="8" fill="#D32F2F" stroke="#222" stroke-width="4"/><line x1="20" y1="24" x2="86" y2="24" stroke="#CFD8DC" stroke-width="6"/><rect x="76" y="42" width="22" height="20" fill="#B3E5FC" stroke="#222" stroke-width="2"/><circle cx="34" cy="86" r="13" fill="#222"/><circle cx="86" cy="86" r="13" fill="#222"/></svg>`,
+  "挖土機": `<svg viewBox="0 0 120 120"><rect x="46" y="42" width="48" height="36" rx="6" fill="#FBC02D" stroke="#222" stroke-width="4"/><polyline points="46,56 24,34 14,56" fill="none" stroke="#F57F17" stroke-width="6"/><polygon points="8,54 24,54 18,74 6,70" fill="#455A64" stroke="#222" stroke-width="3"/><rect x="40" y="78" width="60" height="16" rx="8" fill="#263238"/></svg>`,
+  "熱氣球": `<svg viewBox="0 0 120 120"><path d="M26 48 A34 34 0 1 1 94 48 Q94 70 72 82 L48 82 Q26 70 26 48 Z" fill="#FF7043" stroke="#222" stroke-width="4"/><rect x="48" y="90" width="24" height="16" fill="#8D6E63" stroke="#222" stroke-width="3"/></svg>`,
+  "電車": `<svg viewBox="0 0 120 120"><polyline points="44,12 60,24 76,12" fill="none" stroke="#222" stroke-width="4"/><rect x="28" y="24" width="64" height="68" rx="10" fill="#2E7D32" stroke="#222" stroke-width="4"/><rect x="36" y="34" width="48" height="24" fill="#FFF9C4" stroke="#222" stroke-width="2"/><circle cx="44" cy="96" r="9" fill="#222"/><circle cx="76" cy="96" r="9" fill="#222"/></svg>`,
+
+  // --- 3. 水果與食物 (24款) ---
   "紅蘋果": `<svg viewBox="0 0 120 120"><line x1="60" y1="32" x2="66" y2="14" stroke="#4E342E" stroke-width="5"/><ellipse cx="76" cy="22" rx="14" ry="8" fill="#43A047" stroke="#1B5E20" stroke-width="2"/><circle cx="60" cy="68" r="36" fill="#E53935" stroke="#222" stroke-width="4"/></svg>`,
   "青蘋果": `<svg viewBox="0 0 120 120"><line x1="60" y1="32" x2="66" y2="14" stroke="#4E342E" stroke-width="5"/><ellipse cx="76" cy="22" rx="14" ry="8" fill="#2E7D32" stroke="#1B5E20" stroke-width="2"/><circle cx="60" cy="68" r="36" fill="#7CB342" stroke="#222" stroke-width="4"/></svg>`,
-  "花朵": `<svg viewBox="0 0 120 120"><line x1="60" y1="54" x2="60" y2="112" stroke="#2E7D32" stroke-width="6"/><circle cx="60" cy="26" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="82" cy="40" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="82" cy="64" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="60" cy="76" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="38" cy="64" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="38" cy="40" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="60" cy="51" r="16" fill="#FFEB3B" stroke="#F57F17" stroke-width="4"/></svg>`
+  "香蕉": `<svg viewBox="0 0 120 120"><path d="M26 84 Q66 102 96 28 Q84 68 26 84 Z" fill="#FDD835" stroke="#222" stroke-width="4"/></svg>`,
+  "橙子": `<svg viewBox="0 0 120 120"><circle cx="60" cy="64" r="38" fill="#FF9800" stroke="#222" stroke-width="4"/><ellipse cx="68" cy="22" rx="12" ry="7" fill="#43A047" stroke="#222" stroke-width="2"/></svg>`,
+  "西瓜": `<svg viewBox="0 0 120 120"><path d="M16 46 A44 44 0 0 0 104 46 Z" fill="#2E7D32" stroke="#222" stroke-width="4"/><path d="M24 46 A36 36 0 0 0 96 46 Z" fill="#E53935"/><circle cx="48" cy="60" r="3" fill="#222"/><circle cx="60" cy="68" r="3" fill="#222"/><circle cx="72" cy="60" r="3" fill="#222"/></svg>`,
+  "士多啤梨": `<svg viewBox="0 0 120 120"><path d="M30 42 Q60 28 90 42 Q84 96 60 104 Q36 96 30 42 Z" fill="#E53935" stroke="#222" stroke-width="4"/><polygon points="36,36 60,24 84,36 60,46" fill="#43A047" stroke="#222" stroke-width="2"/><circle cx="50" cy="62" r="2.5" fill="#FFF"/><circle cx="70" cy="62" r="2.5" fill="#FFF"/><circle cx="60" cy="80" r="2.5" fill="#FFF"/></svg>`,
+  "提子": `<svg viewBox="0 0 120 120"><line x1="60" y1="14" x2="60" y2="32" stroke="#4E342E" stroke-width="5"/><circle cx="46" cy="46" r="14" fill="#8E24AA" stroke="#222" stroke-width="3"/><circle cx="74" cy="46" r="14" fill="#8E24AA" stroke="#222" stroke-width="3"/><circle cx="38" cy="68" r="14" fill="#8E24AA" stroke="#222" stroke-width="3"/><circle cx="60" cy="68" r="14" fill="#8E24AA" stroke="#222" stroke-width="3"/><circle cx="82" cy="68" r="14" fill="#8E24AA" stroke="#222" stroke-width="3"/><circle cx="60" cy="90" r="14" fill="#8E24AA" stroke="#222" stroke-width="3"/></svg>`,
+  "菠蘿": `<svg viewBox="0 0 120 120"><polygon points="40,36 48,12 60,32 72,12 80,36" fill="#2E7D32" stroke="#222" stroke-width="3"/><ellipse cx="60" cy="72" rx="28" ry="34" fill="#FBC02D" stroke="#222" stroke-width="4"/></svg>`,
+  "車厘子": `<svg viewBox="0 0 120 120"><path d="M40 72 Q52 34 62 20 Q72 34 82 72" fill="none" stroke="#2E7D32" stroke-width="4"/><circle cx="38" cy="82" r="18" fill="#D32F2F" stroke="#222" stroke-width="4"/><circle cx="82" cy="82" r="18" fill="#D32F2F" stroke="#222" stroke-width="4"/></svg>`,
+  "檸檬": `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="60" rx="44" ry="30" fill="#FFEE58" stroke="#222" stroke-width="4"/></svg>`,
+  "雪梨": `<svg viewBox="0 0 120 120"><line x1="60" y1="14" x2="60" y2="28" stroke="#4E342E" stroke-width="5"/><path d="M60 28 Q78 28 80 54 Q94 72 86 94 Q60 108 34 94 Q26 72 40 54 Q42 28 60 28 Z" fill="#C0CA33" stroke="#222" stroke-width="4"/></svg>`,
+  "桃子": `<svg viewBox="0 0 120 120"><path d="M60 36 Q88 24 94 62 Q94 96 60 102 Q26 96 26 62 Q32 24 60 36 Z" fill="#FF8A80" stroke="#222" stroke-width="4"/><ellipse cx="68" cy="24" rx="14" ry="7" fill="#43A047" stroke="#222" stroke-width="2"/></svg>`,
+  "紅蘿蔔": `<svg viewBox="0 0 120 120"><polygon points="60,104 36,38 84,38" fill="#FF7043" stroke="#222" stroke-width="4"/><path d="M46 38 L38 16 M60 38 L60 12 M74 38 L82 16" stroke="#2E7D32" stroke-width="5" stroke-linecap="round"/></svg>`,
+  "粟米": `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="56" rx="20" ry="38" fill="#FDD835" stroke="#222" stroke-width="4"/><path d="M36 56 Q34 96 60 102 Q86 96 84 56 Q72 84 60 88 Q48 84 36 56 Z" fill="#43A047" stroke="#222" stroke-width="3"/></svg>`,
+  "蘑菇": `<svg viewBox="0 0 120 120"><rect x="46" y="60" width="28" height="40" rx="8" fill="#FFF8E1" stroke="#222" stroke-width="4"/><path d="M20 62 A40 40 0 0 1 100 62 Z" fill="#E53935" stroke="#222" stroke-width="4"/><circle cx="44" cy="44" r="6" fill="#FFF"/><circle cx="74" cy="44" r="6" fill="#FFF"/></svg>`,
+  "雪糕": `<svg viewBox="0 0 120 120"><polygon points="40,58 80,58 60,108" fill="#FFB74D" stroke="#222" stroke-width="4"/><circle cx="60" cy="44" r="24" fill="#F48FB1" stroke="#222" stroke-width="4"/></svg>`,
+  "蛋糕": `<svg viewBox="0 0 120 120"><rect x="24" y="52" width="72" height="46" rx="8" fill="#FFCCBC" stroke="#222" stroke-width="4"/><rect x="56" y="28" width="8" height="24" fill="#42A5F5"/><circle cx="60" cy="20" r="6" fill="#FF9800"/></svg>`,
+  "冬甩": `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="40" fill="#F48FB1" stroke="#222" stroke-width="4"/><circle cx="60" cy="60" r="14" fill="#FFFFFF" stroke="#222" stroke-width="4"/></svg>`,
+  "薄餅": `<svg viewBox="0 0 120 120"><polygon points="60,16 102,96 18,96" fill="#FFD54F" stroke="#222" stroke-width="4"/><circle cx="60" cy="54" r="7" fill="#E53935"/><circle cx="46" cy="78" r="7" fill="#E53935"/><circle cx="74" cy="78" r="7" fill="#E53935"/></svg>`,
+  "漢堡包": `<svg viewBox="0 0 120 120"><path d="M24 54 A36 28 0 0 1 96 54 Z" fill="#FFB74D" stroke="#222" stroke-width="4"/><rect x="20" y="58" width="80" height="12" rx="6" fill="#6D4C41" stroke="#222" stroke-width="3"/><rect x="24" y="74" width="72" height="16" rx="8" fill="#FFB74D" stroke="#222" stroke-width="4"/></svg>`,
+  "荷包蛋": `<svg viewBox="0 0 120 120"><path d="M26 62 Q22 30 56 26 Q94 24 96 58 Q98 92 60 94 Q28 94 26 62 Z" fill="#FFFFFF" stroke="#222" stroke-width="4"/><circle cx="60" cy="60" r="18" fill="#FFB300"/></svg>`,
+  "牛奶": `<svg viewBox="0 0 120 120"><polygon points="36,36 60,18 84,36" fill="#42A5F5" stroke="#222" stroke-width="4"/><rect x="36" y="36" width="48" height="68" fill="#FFFFFF" stroke="#222" stroke-width="4"/><rect x="36" y="58" width="48" height="24" fill="#90CAF9"/></svg>`,
+  "糖果": `<svg viewBox="0 0 120 120"><polygon points="16,44 38,60 16,76" fill="#FF80AB" stroke="#222" stroke-width="3"/><polygon points="104,44 82,60 104,76" fill="#FF80AB" stroke="#222" stroke-width="3"/><ellipse cx="60" cy="60" rx="26" ry="20" fill="#EC407A" stroke="#222" stroke-width="4"/></svg>`,
+  "麵包": `<svg viewBox="0 0 120 120"><path d="M26 52 A34 26 0 0 1 94 52 L88 94 L32 94 Z" fill="#D7A86E" stroke="#222" stroke-width="4"/></svg>`,
+
+  // --- 4. 日常用品與玩具 (22款) ---
+  "房子": `<svg viewBox="0 0 120 120"><rect x="24" y="54" width="72" height="54" fill="#FFF59D" stroke="#222" stroke-width="4"/><polygon points="14,56 60,16 106,56" fill="#E53935" stroke="#222" stroke-width="4"/><rect x="50" y="74" width="20" height="34" fill="#6D4C41" stroke="#222" stroke-width="4"/></svg>`,
+  "足球": `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="42" fill="#FFFFFF" stroke="#222" stroke-width="4"/><polygon points="60,42 76,54 70,74 50,74 44,54" fill="#222"/></svg>`,
+  "籃球": `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="42" fill="#FF7043" stroke="#222" stroke-width="4"/><line x1="18" y1="60" x2="102" y2="60" stroke="#222" stroke-width="3"/><line x1="60" y1="18" x2="60" y2="102" stroke="#222" stroke-width="3"/></svg>`,
+  "氣球": `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="48" rx="30" ry="36" fill="#E53935" stroke="#222" stroke-width="4"/><path d="M60 84 Q54 98 64 112" fill="none" stroke="#222" stroke-width="3"/></svg>`,
+  "禮物盒": `<svg viewBox="0 0 120 120"><rect x="24" y="46" width="72" height="58" fill="#42A5F5" stroke="#222" stroke-width="4"/><rect x="20" y="34" width="80" height="14" fill="#1E88E5" stroke="#222" stroke-width="4"/><rect x="54" y="34" width="12" height="70" fill="#FDD835"/></svg>`,
+  "雨傘": `<svg viewBox="0 0 120 120"><path d="M16 62 A44 44 0 0 1 104 62 Z" fill="#AB47BC" stroke="#222" stroke-width="4"/><path d="M60 62 L60 98 Q60 108 48 104" fill="none" stroke="#222" stroke-width="5" stroke-linecap="round"/></svg>`,
+  "時鐘": `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="42" fill="#FFFFFF" stroke="#1E88E5" stroke-width="6"/><polyline points="60,34 60,60 78,60" fill="none" stroke="#222" stroke-width="5" stroke-linecap="round"/></svg>`,
+  "書本": `<svg viewBox="0 0 120 120"><rect x="24" y="22" width="72" height="76" rx="6" fill="#1E88E5" stroke="#222" stroke-width="4"/><rect x="34" y="22" width="62" height="76" rx="4" fill="#FFFFFF" stroke="#222" stroke-width="3"/><line x1="46" y1="42" x2="82" y2="42" stroke="#90A4AE" stroke-width="4"/></svg>`,
+  "鉛筆": `<svg viewBox="0 0 120 120"><polygon points="60,14 74,38 46,38" fill="#FFCC80" stroke="#222" stroke-width="3"/><polygon points="60,14 66,24 54,24" fill="#222"/><rect x="46" y="38" width="28" height="54" fill="#FDD835" stroke="#222" stroke-width="4"/><rect x="46" y="92" width="28" height="14" fill="#F48FB1" stroke="#222" stroke-width="3"/></svg>`,
+  "剪刀": `<svg viewBox="0 0 120 120"><circle cx="40" cy="86" r="14" fill="none" stroke="#E53935" stroke-width="6"/><circle cx="80" cy="86" r="14" fill="none" stroke="#E53935" stroke-width="6"/><line x1="46" y1="74" x2="84" y2="20" stroke="#78909C" stroke-width="6"/><line x1="74" y1="74" x2="36" y2="20" stroke="#78909C" stroke-width="6"/></svg>`,
+  "鎖匙": `<svg viewBox="0 0 120 120"><circle cx="42" cy="60" r="20" fill="none" stroke="#FFB300" stroke-width="8"/><line x1="62" y1="60" x2="104" y2="60" stroke="#FFB300" stroke-width="8"/><line x1="88" y1="60" x2="88" y2="78" stroke="#FFB300" stroke-width="7"/><line x1="100" y1="60" x2="100" y2="78" stroke="#FFB300" stroke-width="7"/></svg>`,
+  "皇冠": `<svg viewBox="0 0 120 120"><polygon points="18,86 18,38 42,60 60,28 78,60 102,38 102,86" fill="#FFD600" stroke="#222" stroke-width="4"/></svg>`,
+  "眼鏡": `<svg viewBox="0 0 120 120"><circle cx="36" cy="62" r="20" fill="#E1F5FE" stroke="#222" stroke-width="5"/><circle cx="84" cy="62" r="20" fill="#E1F5FE" stroke="#222" stroke-width="5"/><line x1="56" y1="62" x2="64" y2="62" stroke="#222" stroke-width="5"/></svg>`,
+  "帽子": `<svg viewBox="0 0 120 120"><path d="M32 68 A28 28 0 0 1 88 68 Z" fill="#1E88E5" stroke="#222" stroke-width="4"/><ellipse cx="60" cy="70" rx="48" ry="10" fill="#1565C0" stroke="#222" stroke-width="4"/></svg>`,
+  "T恤": `<svg viewBox="0 0 120 120"><polygon points="36,24 84,24 106,44 92,58 82,48 82,98 38,98 38,48 28,58 14,44" fill="#4FC3F7" stroke="#222" stroke-width="4"/></svg>`,
+  "襪子": `<svg viewBox="0 0 120 120"><path d="M46 22 L74 22 L74 74 Q74 96 46 96 Q26 96 26 80 Q26 68 46 68 Z" fill="#FF8A65" stroke="#222" stroke-width="4"/></svg>`,
+  "水杯": `<svg viewBox="0 0 120 120"><polygon points="32,26 88,26 80,98 40,98" fill="#B3E5FC" stroke="#222" stroke-width="4"/></svg>`,
+  "牙刷": `<svg viewBox="0 0 120 120"><line x1="24" y1="96" x2="92" y2="28" stroke="#29B6F6" stroke-width="10" stroke-linecap="round"/><rect x="74" y="18" width="22" height="12" transform="rotate(-45 74 18)" fill="#FFF" stroke="#222" stroke-width="2"/></svg>`,
+  "電話": `<svg viewBox="0 0 120 120"><rect x="36" y="16" width="48" height="88" rx="10" fill="#37474F" stroke="#222" stroke-width="4"/><rect x="42" y="26" width="36" height="62" fill="#81D4FA"/><circle cx="60" cy="96" r="4" fill="#FFF"/></svg>`,
+  "相機": `<svg viewBox="0 0 120 120"><rect x="18" y="36" width="84" height="56" rx="10" fill="#546E7A" stroke="#222" stroke-width="4"/><rect x="44" y="24" width="32" height="12" fill="#37474F"/><circle cx="60" cy="64" r="18" fill="#81D4FA" stroke="#FFF" stroke-width="4"/></svg>`,
+  "機器人": `<svg viewBox="0 0 120 120"><line x1="60" y1="12" x2="60" y2="28" stroke="#222" stroke-width="4"/><circle cx="60" cy="12" r="5" fill="#E53935"/><rect x="28" y="28" width="64" height="56" rx="10" fill="#B0BEC5" stroke="#222" stroke-width="4"/><circle cx="46" cy="50" r="7" fill="#FFEB3B"/><circle cx="74" cy="50" r="7" fill="#FFEB3B"/><rect x="44" y="66" width="32" height="8" fill="#222"/></svg>`,
+  "鼓": `<svg viewBox="0 0 120 120"><rect x="26" y="42" width="68" height="48" fill="#E53935" stroke="#222" stroke-width="4"/><ellipse cx="60" cy="42" rx="34" ry="12" fill="#FFF9C4" stroke="#222" stroke-width="4"/></svg>`,
+
+  // --- 5. 自然與天氣 (14款) ---
+  "太陽": `<svg viewBox="0 0 120 120"><g stroke="#FF9800" stroke-width="6" stroke-linecap="round"><line x1="60" y1="8" x2="60" y2="24"/><line x1="60" y1="96" x2="60" y2="112"/><line x1="8" y1="60" x2="24" y2="60"/><line x1="96" y1="60" x2="112" y2="60"/><line x1="23" y1="23" x2="35" y2="35"/><line x1="85" y1="85" x2="97" y2="97"/><line x1="97" y1="23" x2="85" y2="35"/><line x1="35" y1="85" x2="23" y2="97"/></g><circle cx="60" cy="60" r="30" fill="#FFEB3B" stroke="#F57C00" stroke-width="4"/></svg>`,
+  "月亮": `<svg viewBox="0 0 120 120"><path d="M74 18 A42 42 0 1 0 98 86 A32 32 0 1 1 74 18 Z" fill="#FFD600" stroke="#222" stroke-width="4"/></svg>`,
+  "星星": `<svg viewBox="0 0 120 120"><polygon points="60,10 74,44 110,46 82,70 91,106 60,86 29,106 38,70 10,46 46,44" fill="#FFD600" stroke="#F57F17" stroke-width="4"/></svg>`,
+  "白雲": `<svg viewBox="0 0 120 120"><path d="M30 82 A18 18 0 0 1 32 46 A24 24 0 0 1 78 42 A20 20 0 0 1 92 82 Z" fill="#FFFFFF" stroke="#222" stroke-width="4"/></svg>`,
+  "彩虹": `<svg viewBox="0 0 120 120"><path d="M16 86 A44 44 0 0 1 104 86" fill="none" stroke="#E53935" stroke-width="8"/><path d="M24 86 A36 36 0 0 1 96 86" fill="none" stroke="#FDD835" stroke-width="8"/><path d="M32 86 A28 28 0 0 1 88 86" fill="none" stroke="#43A047" stroke-width="8"/><path d="M40 86 A20 20 0 0 1 80 86" fill="none" stroke="#1E88E5" stroke-width="8"/></svg>`,
+  "閃電": `<svg viewBox="0 0 120 120"><polygon points="68,12 28,64 56,64 46,108 92,52 62,52" fill="#FFD600" stroke="#222" stroke-width="4"/></svg>`,
+  "雪人": `<svg viewBox="0 0 120 120"><circle cx="60" cy="80" r="26" fill="#FFF" stroke="#222" stroke-width="4"/><circle cx="60" cy="40" r="18" fill="#FFF" stroke="#222" stroke-width="4"/><circle cx="54" cy="36" r="3" fill="#000"/><circle cx="66" cy="36" r="3" fill="#000"/><polygon points="60,40 76,44 60,47" fill="#FF9800"/></svg>`,
+  "大樹": `<svg viewBox="0 0 120 120"><rect x="48" y="68" width="24" height="42" fill="#795548" stroke="#222" stroke-width="4"/><circle cx="40" cy="56" r="24" fill="#43A047" stroke="#1B5E20" stroke-width="4"/><circle cx="80" cy="56" r="24" fill="#43A047" stroke="#1B5E20" stroke-width="4"/><circle cx="60" cy="36" r="28" fill="#4CAF50" stroke="#1B5E20" stroke-width="4"/></svg>`,
+  "花朵": `<svg viewBox="0 0 120 120"><line x1="60" y1="54" x2="60" y2="112" stroke="#2E7D32" stroke-width="6"/><circle cx="60" cy="26" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="82" cy="40" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="82" cy="64" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="60" cy="76" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="38" cy="64" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="38" cy="40" r="15" fill="#EC407A" stroke="#880E4F" stroke-width="3"/><circle cx="60" cy="51" r="16" fill="#FFEB3B" stroke="#F57F17" stroke-width="4"/></svg>`,
+  "樹葉": `<svg viewBox="0 0 120 120"><path d="M24 92 Q24 28 96 24 Q92 96 24 92 Z" fill="#43A047" stroke="#222" stroke-width="4"/><line x1="20" y1="96" x2="78" y2="42" stroke="#1B5E20" stroke-width="4"/></svg>`,
+  "仙人掌": `<svg viewBox="0 0 120 120"><rect x="48" y="24" width="24" height="82" rx="12" fill="#43A047" stroke="#222" stroke-width="4"/><path d="M48 64 L30 64 L30 44" fill="none" stroke="#43A047" stroke-width="14" stroke-linecap="round"/><path d="M72 56 L90 56 L90 38" fill="none" stroke="#43A047" stroke-width="14" stroke-linecap="round"/></svg>`,
+  "高山": `<svg viewBox="0 0 120 120"><polygon points="12,96 52,26 92,96" fill="#78909C" stroke="#222" stroke-width="4"/><polygon points="44,96 78,42 110,96" fill="#90A4AE" stroke="#222" stroke-width="4"/><polygon points="52,26 41,46 63,46" fill="#FFF"/></svg>`,
+  "火苗": `<svg viewBox="0 0 120 120"><path d="M60 14 Q94 50 86 84 Q78 106 60 106 Q42 106 34 84 Q26 50 60 14 Z" fill="#FF5722" stroke="#222" stroke-width="4"/><path d="M60 48 Q76 68 70 88 Q60 100 50 88 Q44 68 60 48 Z" fill="#FFD600"/></svg>`,
+  "水滴": `<svg viewBox="0 0 120 120"><path d="M60 16 Q94 60 90 82 A30 30 0 0 1 30 82 Q26 60 60 16 Z" fill="#29B6F6" stroke="#222" stroke-width="4"/></svg>`,
+
+  // --- 6. 形狀與顏色標誌 (16款) ---
+  "紅心": `<svg viewBox="0 0 120 120"><path d="M60 102 C20 74 12 46 32 28 C46 16 60 30 60 38 C60 30 74 16 88 28 C108 46 100 74 60 102 Z" fill="#E53935" stroke="#222" stroke-width="4"/></svg>`,
+  "粉紅心": `<svg viewBox="0 0 120 120"><path d="M60 102 C20 74 12 46 32 28 C46 16 60 30 60 38 C60 30 74 16 88 28 C108 46 100 74 60 102 Z" fill="#F48FB1" stroke="#222" stroke-width="4"/></svg>`,
+  "紅圓形": `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="40" fill="#E53935" stroke="#222" stroke-width="4"/></svg>`,
+  "藍圓形": `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="40" fill="#1E88E5" stroke="#222" stroke-width="4"/></svg>`,
+  "綠圓形": `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="40" fill="#43A047" stroke="#222" stroke-width="4"/></svg>`,
+  "黃圓形": `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="40" fill="#FDD835" stroke="#222" stroke-width="4"/></svg>`,
+  "紅正方": `<svg viewBox="0 0 120 120"><rect x="24" y="24" width="72" height="72" rx="8" fill="#E53935" stroke="#222" stroke-width="4"/></svg>`,
+  "藍正方": `<svg viewBox="0 0 120 120"><rect x="24" y="24" width="72" height="72" rx="8" fill="#1E88E5" stroke="#222" stroke-width="4"/></svg>`,
+  "綠正方": `<svg viewBox="0 0 120 120"><rect x="24" y="24" width="72" height="72" rx="8" fill="#43A047" stroke="#222" stroke-width="4"/></svg>`,
+  "黃正方": `<svg viewBox="0 0 120 120"><rect x="24" y="24" width="72" height="72" rx="8" fill="#FDD835" stroke="#222" stroke-width="4"/></svg>`,
+  "紅三角": `<svg viewBox="0 0 120 120"><polygon points="60,18 102,96 18,96" fill="#E53935" stroke="#222" stroke-width="4"/></svg>`,
+  "藍三角": `<svg viewBox="0 0 120 120"><polygon points="60,18 102,96 18,96" fill="#1E88E5" stroke="#222" stroke-width="4"/></svg>`,
+  "綠三角": `<svg viewBox="0 0 120 120"><polygon points="60,18 102,96 18,96" fill="#43A047" stroke="#222" stroke-width="4"/></svg>`,
+  "黃三角": `<svg viewBox="0 0 120 120"><polygon points="60,18 102,96 18,96" fill="#FDD835" stroke="#222" stroke-width="4"/></svg>`,
+  "紫菱形": `<svg viewBox="0 0 120 120"><polygon points="60,14 102,60 60,106 18,60" fill="#8E24AA" stroke="#222" stroke-width="4"/></svg>`,
+  "藍五邊形": `<svg viewBox="0 0 120 120"><polygon points="60,16 102,48 86,98 34,98 18,48" fill="#00ACC1" stroke="#222" stroke-width="4"/></svg>`
 };
 
-const DOT_SVGS = {
-  red: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#E53935" stroke="#263238" stroke-width="5"/></svg>`,
-  green: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#00C853" stroke="#263238" stroke-width="5"/></svg>`
+// 數學圓點可選顏色調色盤
+const MATH_DOT_PALETTE = {
+  red:    { label: "紅點", fill: "#E53935", secFill: "#00C853" },
+  blue:   { label: "藍點", fill: "#1E88E5", secFill: "#FF9800" },
+  green:  { label: "綠點", fill: "#00C853", secFill: "#1E88E5" },
+  yellow: { label: "黃點", fill: "#FDD835", secFill: "#8E24AA" },
+  purple: { label: "紫點", fill: "#8E24AA", secFill: "#00C853" },
+  black:  { label: "黑點", fill: "#263238", secFill: "#E53935" }
 };
 
 const TRACK_COLORS = {
@@ -789,9 +933,7 @@ let trackingExpectedIndices = [];
 let trackingFoundIndices = [];
 let strictLeftToRight = true;
 
-// ============================================================================
-// 數學模式：5組自訂20個數字序列自動儲存（localStorage）
-// ============================================================================
+// 數學模式：5組自訂20個數字序列自動儲存 + 自選圓點顏色 + 自選圖庫圖案
 const STORAGE_KEY_FLASH_SLOTS = "kids_math_flash_5_series_v1";
 const STORAGE_KEY_ACTIVE_SLOT = "kids_math_flash_active_slot_v1";
 
@@ -826,16 +968,18 @@ function persistFlashSeries() {
   } catch (e) {}
 }
 
-let mathSubMode = "flash"; // "flash" | "rep" | "add" | "sub" | "mix"
-let mathVisualStyle = "dot"; // "dot" | "icon"
+let mathSubMode = "flash";           // "flash" | "rep" | "add" | "sub" | "mix"
+let mathVisualStyle = "dot";         // "dot" | "icon"
+let selectedMathDotColor = "red";    // 可改圓點顏色
+let selectedMathIconKey = "svg:紅蘋果"; // 可自選圖庫圖案或上傳相片
 let mathFlashIdx = 0;
 let currentMathProblem = null;
 let mathRepSelected = [];
 
 // 記憶模式狀態（找兩個一樣：全盤填滿、所有卡片皆成對配對）
 let currentSlots = [];
-let matchedPairIndices = []; // 已經配對成功的格子索引
-let selectedIndices = [];    // 目前翻開等待比對的 1~2 張卡片索引
+let matchedPairIndices = [];
+let selectedIndices = [];
 let hideCardsInSameSame = true;
 
 // 少了哪一個模式狀態
@@ -949,7 +1093,7 @@ btnPause.addEventListener("click", () => {
   isPaused = true;
   clearTimers();
   pauseOverlay.classList.remove("hidden");
-  promptBanner.textContent = "遊戲已暫停（上方設定與 5 組數字序列已解鎖）";
+  promptBanner.textContent = "遊戲已暫停（上方設定、圓點顏色、自選圖案與 5 組數字已解鎖）";
   updatePlayLockUI();
 });
 
@@ -1008,33 +1152,34 @@ function buildTrackColorPickerHtml() {
   return swatches;
 }
 
-function buildMorphGallerySelectHtml() {
+function buildGalleryOptionsHtml(currentSelectedKey) {
   let opts = "";
-  Object.keys(BUILTIN_SVGS).forEach(name => {
-    const key = `svg:${name}`;
-    const sel = selectedDotMorphKey === key ? "selected" : "";
-    opts += `<option value="${key}" ${sel}>${name}</option>`;
-  });
   customPhotos.forEach((p, idx) => {
     const key = `photo:${idx}`;
-    const sel = selectedDotMorphKey === key ? "selected" : "";
+    const sel = currentSelectedKey === key ? "selected" : "";
     opts += `<option value="${key}" ${sel}>相片: ${p.name}</option>`;
   });
-  return `
-    <span style="margin-left:6px;">變身圖案：</span>
-    <select class="styled-select lockable" onchange="setDotMorphItem(this.value)">${opts}</select>
-  `;
+  Object.keys(BUILTIN_SVGS).forEach(name => {
+    const key = `svg:${name}`;
+    const sel = currentSelectedKey === key ? "selected" : "";
+    opts += `<option value="${key}" ${sel}>${name}</option>`;
+  });
+  return opts;
 }
 
-function getSelectedMorphItem() {
-  if (selectedDotMorphKey.startsWith("photo:")) {
-    const idx = parseInt(selectedDotMorphKey.split(":")[1], 10);
+function resolveItemByKey(key, fallbackName = "企鵝") {
+  if (key && key.startsWith("photo:")) {
+    const idx = parseInt(key.split(":")[1], 10);
     if (customPhotos[idx]) {
       return { kind: "photo", name: customPhotos[idx].name, src: customPhotos[idx].src };
     }
   }
-  const name = selectedDotMorphKey.split(":")[1] || "企鵝";
-  return { kind: "svg", name: BUILTIN_SVGS[name] ? name : "企鵝" };
+  const name = (key && key.split(":")[1]) || fallbackName;
+  return { kind: "svg", name: BUILTIN_SVGS[name] ? name : fallbackName };
+}
+
+function getSelectedMorphItem() {
+  return resolveItemByKey(selectedDotMorphKey, "企鵝");
 }
 
 function setDotMorphItem(val) {
@@ -1054,6 +1199,29 @@ function setTrackColor(colorKey) {
   if (gameMode === "tracking") renderTrackingBoard(-1);
 }
 
+function setMathDotColor(colorKey) {
+  if (!isPaused && phase !== "idle") return;
+  selectedMathDotColor = colorKey;
+  mathVisualStyle = "dot";
+  syncModeUI();
+  refreshCurrentMathBoard();
+}
+
+function setMathCustomIcon(val) {
+  if (!isPaused && phase !== "idle") return;
+  selectedMathIconKey = val;
+  mathVisualStyle = "icon";
+  syncModeUI();
+  refreshCurrentMathBoard();
+}
+
+function refreshCurrentMathBoard() {
+  if (gameMode !== "math") return;
+  if (mathSubMode === "flash") renderMathFlashCard();
+  else if (mathSubMode === "rep" && currentMathProblem) renderMathRepBoard(phase === "viewing");
+  else if (currentMathProblem) renderMathAddSubBoard();
+}
+
 function syncModeUI() {
   gridSelectorGroup.style.display = gameMode === "math" ? "none" : "flex";
   const showTimer = (
@@ -1068,7 +1236,8 @@ function syncModeUI() {
   if (gameMode === "blackdot") {
     modeSubControls.innerHTML = `
       ${buildTrackColorPickerHtml()}
-      ${buildMorphGallerySelectHtml()}
+      <span style="margin-left:6px;">變身圖案：</span>
+      <select class="styled-select lockable" onchange="setDotMorphItem(this.value)">${buildGalleryOptionsHtml(selectedDotMorphKey)}</select>
       <span style="margin-left:6px;">速度：</span>
       <button class="sub-pill-btn lockable ${dotSpeed === "slow" ? "active" : ""}" onclick="setDotSpeed('slow')">🐢 慢</button>
       <button class="sub-pill-btn lockable ${dotSpeed === "medium" ? "active" : ""}" onclick="setDotSpeed('medium')">🐇 中</button>
@@ -1099,11 +1268,18 @@ function syncModeUI() {
       slotBtns += `<button class="slot-pill-btn lockable ${activeSeriesSlot === s ? "active" : ""}" onclick="switchFlashSeriesSlot(${s})">組${s + 1}</button>`;
     }
 
+    // 圓點顏色調色盤 + 自選圖案下拉選單
+    let dotSwatches = "";
+    for (const [k, info] of Object.entries(MATH_DOT_PALETTE)) {
+      const sel = (mathVisualStyle === "dot" && selectedMathDotColor === k) ? "selected-swatch" : "";
+      dotSwatches += `<button class="color-swatch lockable ${sel}" style="background:${info.fill}" title="${info.label}" onclick="setMathDotColor('${k}')"></button>`;
+    }
+
     const flashExtra = mathSubMode === "flash" ? `
-      <span style="margin-left:4px;">已存序列:</span>
+      <span style="margin-left:4px;">已存:</span>
       ${slotBtns}
       <input type="text" id="mathFlashListInput" class="seq-input lockable" value="${seqStr}" placeholder="輸入最多20個數字，自動儲存" />
-      <button class="sub-pill-btn lockable" onclick="randomize20FlashNumbers()">🎲 隨機20個</button>
+      <button class="sub-pill-btn lockable" onclick="randomize20FlashNumbers()">🎲 隨機</button>
     ` : "";
 
     modeSubControls.innerHTML = `
@@ -1112,15 +1288,16 @@ function syncModeUI() {
       <button class="sub-pill-btn lockable ${mathSubMode === "add" ? "active" : ""}" onclick="setMathSubMode('add')">➕ 加法</button>
       <button class="sub-pill-btn lockable ${mathSubMode === "sub" ? "active" : ""}" onclick="setMathSubMode('sub')">➖ 減法</button>
       <button class="sub-pill-btn lockable ${mathSubMode === "mix" ? "active" : ""}" onclick="setMathSubMode('mix')">🔀 混合</button>
-      <span style="margin-left:4px;">顯示:</span>
-      <button class="sub-pill-btn lockable ${mathVisualStyle === "dot" ? "active" : ""}" onclick="setMathVisual('dot')">● 圓點</button>
-      <button class="sub-pill-btn lockable ${mathVisualStyle === "icon" ? "active" : ""}" onclick="setMathVisual('icon')">🍎 圖案</button>
+      <span style="margin-left:4px;">圓點色:</span>
+      ${dotSwatches}
+      <button class="sub-pill-btn lockable ${mathVisualStyle === "icon" ? "active" : ""}" style="margin-left:4px;" onclick="setMathVisual('icon')">🖼️ 自選圖:</button>
+      <select class="styled-select lockable" onchange="setMathCustomIcon(this.value)">${buildGalleryOptionsHtml(selectedMathIconKey)}</select>
       ${flashExtra}`;
 
     const inp = document.getElementById("mathFlashListInput");
     if (inp) {
       inp.addEventListener("input", () => {
-        parseMathFlashInput(false); // 即時自動儲存輸入內容
+        parseMathFlashInput(false);
       });
       inp.addEventListener("change", () => {
         parseMathFlashInput(true);
@@ -1169,11 +1346,7 @@ function setMathVisual(v) {
   if (!isPaused && phase !== "idle") return;
   mathVisualStyle = v;
   syncModeUI();
-  if (gameMode === "math") {
-    if (mathSubMode === "flash") renderMathFlashCard();
-    else if (mathSubMode === "rep" && currentMathProblem) renderMathRepBoard(phase === "viewing");
-    else if (currentMathProblem) renderMathAddSubBoard();
-  }
+  refreshCurrentMathBoard();
 }
 
 function parseMathFlashInput(formatInputBox = true) {
@@ -1235,13 +1408,17 @@ function renderItemVisual(item) {
 
 function getMathItemVisual(variant = "primary") {
   if (mathVisualStyle === "dot") {
-    return variant === "secondary" ? DOT_SVGS.green : DOT_SVGS.red;
+    const pal = MATH_DOT_PALETTE[selectedMathDotColor] || MATH_DOT_PALETTE.red;
+    const fill = variant === "secondary" ? pal.secFill : pal.fill;
+    return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="${fill}" stroke="#263238" stroke-width="5"/></svg>`;
   }
-  if (customPhotos.length > 0) {
-    const idx = variant === "secondary" && customPhotos.length > 1 ? 1 : 0;
-    return `<img src="${customPhotos[idx].src}" alt="${customPhotos[idx].name}" />`;
+  // 自選圖庫圖案或上傳相片
+  const chosenItem = resolveItemByKey(selectedMathIconKey, "紅蘋果");
+  if (variant === "secondary") {
+    // 加法第二組數量用綠色外框區分
+    return `<div style="width:76%; height:76%; border:3px solid #00C853; border-radius:10px; display:flex; align-items:center; justify-content:center; padding:2px;">${renderItemVisual(chosenItem)}</div>`;
   }
-  return variant === "secondary" ? BUILTIN_SVGS["青蘋果"] : BUILTIN_SVGS["紅蘋果"];
+  return renderItemVisual(chosenItem);
 }
 
 // ============================================================================
@@ -1531,7 +1708,7 @@ function setupTrackingProblem() {
   const effectiveRows = Math.max(2, rows);
   const pool = shuffle(getPool());
   trackingTarget = pool[0];
-  const distractors = pool.slice(1, 6);
+  const distractors = pool.slice(1, 7);
 
   trackingSlots = [];
   trackingExpectedIndices = [];
@@ -1647,13 +1824,11 @@ function handleTrackingTap(idx) {
 // ============================================================================
 function renderTightMathGridHtml(cellRenderer) {
   let html = `<div class="math-tight-wrap">`;
-  // 上半部 10 格（第 1、2 行，索引 0~9）
   html += `<div class="math-ten-block">`;
   for (let i = 0; i < 10; i++) {
     html += cellRenderer(i);
   }
   html += `</div>`;
-  // 下半部 10 格（第 3、4 行，索引 10~19）
   html += `<div class="math-ten-block">`;
   for (let i = 10; i < 20; i++) {
     html += cellRenderer(i);
@@ -1698,7 +1873,6 @@ function setupMathProblem() {
   restoreActivePrompt();
 }
 
-// --- 子模式 2A：閃卡數字排法（5組自動儲存，緊密十格陣顯示） ---
 function startMathFlashSequence() {
   phase = "viewing";
   const secs = Math.max(0.5, Math.min(30, parseFloat(viewSecInput.value) || 3));
@@ -1759,7 +1933,6 @@ function renderMathFlashCard() {
   });
 }
 
-// --- 子模式 2B：記憶數字代表 ---
 function startMathRepViewing() {
   mathRepSelected = [];
   choicesArea.innerHTML = "";
@@ -1856,7 +2029,6 @@ function handleMathRepCellTap(idx) {
   }
 }
 
-// --- 子模式 2C：20以內加減數十格陣 ---
 function renderMathAddSubBoard() {
   const p = currentMathProblem;
   const opSign = p.type === "add" ? "+" : "−";
@@ -1889,9 +2061,9 @@ function renderMathAddSubBoard() {
         cls += " math-slot-empty";
       }
     } else {
-      const remainingApples = p.a - p.placedCount;
-      if (i < remainingApples) {
-        const isNextToRemove = (i === remainingApples - 1) && (p.placedCount < p.b);
+      const remainingItems = p.a - p.placedCount;
+      if (i < remainingItems) {
+        const isNextToRemove = (i === remainingItems - 1) && (p.placedCount < p.b);
         cls += isNextToRemove ? " highlight math-slot-active-hint" : " highlight";
         cellHtml += getMathItemVisual("primary");
       } else if (i < p.a) {
@@ -1986,10 +2158,9 @@ function setupMemoryProblem() {
   const pool = shuffle(getPool());
 
   if (gameMode === "samesame") {
-    // 確保總格數為偶數，且每一格都填滿成對卡片（全部都有2張一樣）
     let totalCells = rows * COLS;
     if (totalCells % 2 !== 0) {
-      totalCells += 5; // 若選 1x5(5格) 自動用 2x5(10格=5對)，保證每一格都有配對
+      totalCells += 5;
     }
     const numPairs = totalCells / 2;
 
@@ -2156,7 +2327,6 @@ function handleMemoryCellTap(idx) {
     selectedIndices = [];
 
     if (matchedPairIndices.length === currentSlots.length) {
-      // 全部配對完成！
       phase = "celebrating";
       stars += 1;
       roundNum += 1;
@@ -2274,19 +2444,36 @@ function renderMemoryGrid({
 }
 
 // ============================================================================
-// 本機資料夾與 GitHub Token 相片管理
+// 圖庫預覽 / 本機資料夾與 GitHub Token 相片管理
 // ============================================================================
 document.getElementById("btnOpenPhotos").addEventListener("click", () => {
   if (!isPaused && phase !== "idle") return;
+  renderGalleryPreview();
   document.getElementById("photoModal").classList.remove("hidden");
 });
+
+function renderGalleryPreview() {
+  const grid = document.getElementById("galleryPreviewGrid");
+  if (!grid) return;
+  let html = "";
+  customPhotos.forEach(p => {
+    html += `<div class="gallery-thumb"><img src="${p.src}" alt="${p.name}" />${p.name}</div>`;
+  });
+  for (const [name, svg] of Object.entries(BUILTIN_SVGS)) {
+    html += `<div class="gallery-thumb">${svg}${name}</div>`;
+  }
+  grid.innerHTML = html;
+}
+
 function closePhotoModal() {
   document.getElementById("photoModal").classList.add("hidden");
   syncModeUI();
   generateNewPattern();
 }
+
 function updatePhotoInfo() {
-  photoSourceInfo.textContent = `圖庫：內建圖案 (12) + ${customPhotos.length} 張相片`;
+  const builtinCount = Object.keys(BUILTIN_SVGS).length;
+  photoSourceInfo.textContent = `圖庫：內建幼兒圖案 (${builtinCount}款) + ${customPhotos.length} 張自訂相片`;
 }
 
 function handleLocalFiles(fileList) {
@@ -2297,6 +2484,7 @@ function handleLocalFiles(fileList) {
     customPhotos.push({ name: cleanName, src: url, file });
   });
   updatePhotoInfo();
+  renderGalleryPreview();
   document.getElementById("modalStatus").textContent = `已載入 ${valid.length} 張相片！`;
 }
 
@@ -2306,7 +2494,9 @@ document.getElementById("localFolderInput").addEventListener("change", e => hand
 function clearCustomPhotos() {
   customPhotos = [];
   selectedDotMorphKey = "svg:企鵝";
+  selectedMathIconKey = "svg:紅蘋果";
   updatePhotoInfo();
+  renderGalleryPreview();
   document.getElementById("modalStatus").textContent = "已清除自訂相片。";
 }
 
@@ -2331,6 +2521,7 @@ async function loadFromGitHub() {
       customPhotos.push({ name: cleanName, src: f.download_url });
     });
     updatePhotoInfo();
+    renderGalleryPreview();
     statusEl.textContent = `成功從 GitHub 載入 ${imgs.length} 張相片！`;
   } catch (err) {
     statusEl.textContent = `錯誤: ${err.message}`;
@@ -2388,6 +2579,7 @@ function fileToBase64(file) {
 }
 
 // 啟動預設模式
+updatePhotoInfo();
 syncModeUI();
 generateNewPattern();
 </script>
