@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>4歲視覺追視 × 5個一行20內加減數 × 照相機記憶</title>
+<title>黑點穿格追視 × 5個一行20內加減數 × 照相機記憶</title>
 <style>
   :root {
     --bg: #FFF9C4;
@@ -99,7 +99,7 @@
 
   .prompt-banner {
     margin: 10px 10px 6px;
-    font-size: clamp(19px, 2.8vw, 26px);
+    font-size: clamp(18px, 2.6vw, 25px);
     font-weight: bold;
     color: var(--blue);
     text-align: center;
@@ -120,7 +120,7 @@
     padding: 2px 12px;
     color: #D84315;
   }
-  .target-badge svg, .target-badge img { width: 32px; height: 32px; object-fit: contain; }
+  .target-badge svg, .target-badge img { width: 30px; height: 30px; object-fit: contain; }
 
   .stage-wrapper {
     width: 96%;
@@ -128,7 +128,7 @@
     background: #FFFFFF;
     border: 5px solid #4FC3F7;
     border-radius: 22px;
-    padding: 14px;
+    padding: 16px;
     box-shadow: 0 6px 18px rgba(0,0,0,0.1);
     position: relative;
   }
@@ -140,20 +140,100 @@
     gap: 10px;
   }
 
-  /* 眼球追視專用的左右起點／終點路軌列 */
-  .tracking-row-wrap {
+  /* ==========================================================================
+     黑點穿格追視專用樣式
+     ========================================================================== */
+  .dot-track-stage {
+    position: relative;
+    width: 100%;
+    padding: 6px 0;
+    cursor: pointer;
+  }
+  .dot-row-wrap {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
     padding: 6px 8px;
     border-radius: 16px;
+    position: relative;
   }
-  .tracking-row-wrap:last-child { margin-bottom: 0; }
+  .dot-row-wrap:last-child { margin-bottom: 0; }
   .row-tint-0 { background: #FFFDE7; border: 2px solid #FFF59D; }
   .row-tint-1 { background: #E1F5FE; border: 2px solid #B3E5FC; }
   .row-tint-2 { background: #F3E5F5; border: 2px solid #E1BEE7; }
   .row-tint-3 { background: #E8F5E9; border: 2px solid #C8E6C9; }
+
+  .dot-row-cells {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    position: relative;
+  }
+  /* 穿過格仔中央的水平軌道線 */
+  .dot-row-cells::before {
+    content: "";
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    top: 50%;
+    height: 4px;
+    background: repeating-linear-gradient(90deg, #90A4AE 0, #90A4AE 10px, transparent 10px, transparent 18px);
+    transform: translateY(-50%);
+    z-index: 1;
+    pointer-events: none;
+  }
+  .track-box {
+    aspect-ratio: 1.25 / 1;
+    background: rgba(255, 255, 255, 0.92);
+    border: 3px solid #B0BEC5;
+    border-radius: 14px;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .track-box.active-box {
+    border-color: #212121;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(33, 33, 33, 0.12);
+  }
+  .track-box.caught-box {
+    border-color: #00C853;
+    background: #C8E6C9;
+  }
+  .track-box-num {
+    position: absolute;
+    top: 4px;
+    left: 7px;
+    font-size: 11px;
+    font-weight: bold;
+    color: #90A4AE;
+  }
+
+  /* 移動中的實心黑點 */
+  .moving-black-dot {
+    position: absolute;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #111111;
+    border: 4px solid #FFFFFF;
+    box-shadow: 0 0 0 3px #111111, 0 4px 10px rgba(0,0,0,0.35);
+    transform: translate(-50%, -50%);
+    z-index: 20;
+    pointer-events: none;
+    transition: background 0.12s, transform 0.12s;
+  }
+  /* 黑點到達閃爍目標格時變成亮紅橘色，吸引小朋友點擊抓捕 */
+  .moving-black-dot.flash-target {
+    background: #FF3D00;
+    box-shadow: 0 0 0 5px #FFD600, 0 0 18px #FF3D00;
+    transform: translate(-50%, -50%) scale(1.28);
+  }
 
   .anchor-dot {
     width: 28px;
@@ -167,10 +247,21 @@
     font-size: 12px;
     font-weight: bold;
     box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    z-index: 3;
   }
   .dot-start { background: #00C853; } /* 綠色起點 */
   .dot-end { background: #E53935; }   /* 紅色終點 */
 
+  /* 尋寶模式的路軌列 */
+  .tracking-row-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 6px 8px;
+    border-radius: 16px;
+  }
+  .tracking-row-wrap:last-child { margin-bottom: 0; }
   .tracking-row-grid {
     flex: 1;
     display: grid;
@@ -178,7 +269,7 @@
     gap: 8px;
   }
 
-  /* 十格陣分隔線 (第2行與第3行之間 = 10格分界) */
+  /* 十格陣分隔線 */
   .ten-frame-divider {
     grid-column: 1 / -1;
     height: 6px;
@@ -256,7 +347,6 @@
   .q-mark { font-size: clamp(30px, 4.5vw, 52px); font-weight: bold; color: #FF9800; pointer-events: none; }
   .card-back-star { font-size: clamp(28px, 4vw, 48px); color: #FFF59D; pointer-events: none; }
 
-  /* 數學算式橫幅 */
   .math-equation-box {
     background: #E3F2FD;
     border: 3px solid #2196F3;
@@ -272,17 +362,17 @@
     font-weight: bold;
     color: #0D47A1;
   }
-  .math-op-btn {
-    padding: 5px 12px;
+  .sub-pill-btn {
+    padding: 4px 10px;
     border-radius: 10px;
     border: 2px solid #1976D2;
     background: #FFF;
     color: #1565C0;
     font-weight: bold;
     cursor: pointer;
-    font-size: 14px;
+    font-size: 13px;
   }
-  .math-op-btn.active { background: #1976D2; color: #FFF; }
+  .sub-pill-btn.active { background: #1976D2; color: #FFF; }
 
   .overlay-screen {
     position: absolute;
@@ -293,14 +383,13 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    z-index: 10;
+    z-index: 30;
     padding: 20px;
   }
   .curtain-overlay { background: #7E57C2; color: #FFF; }
   .pause-overlay { background: rgba(38, 50, 56, 0.92); color: #FFF; }
   .hidden { display: none !important; }
 
-  /* 下方大按鈕選擇區 (數字答案 / 消失物品) */
   .choices-area {
     width: 96%;
     max-width: 860px;
@@ -331,7 +420,6 @@
   .choice-big-num { font-size: 38px; font-weight: bold; color: #1565C0; line-height: 1.1; }
   .choice-sub-hint { font-size: 12px; color: #607D8B; font-weight: bold; margin-top: 4px; }
 
-  /* 相片與 GitHub 視窗 */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -367,10 +455,11 @@
 
   <!-- 頂部控制列 -->
   <div class="top-bar">
-    <!-- 四大遊戲模式切換 -->
+    <!-- 五大遊戲模式切換 -->
     <div class="ctrl-group">
       <span class="ctrl-label">模式:</span>
-      <button class="pill-btn mode-active" data-mode="tracking">👀 眼球追視尋寶</button>
+      <button class="pill-btn mode-active" data-mode="blackdot">⚫ 黑點穿格追視</button>
+      <button class="pill-btn" data-mode="tracking">👀 圖案順序尋寶</button>
       <button class="pill-btn" data-mode="math">🧮 5個一行加減數</button>
       <button class="pill-btn" data-mode="samesame">👯 找兩個一樣</button>
       <button class="pill-btn" data-mode="missing">🔍 少了哪一個</button>
@@ -378,7 +467,7 @@
 
     <!-- 行數選擇 (固定 5 個為一行) -->
     <div class="ctrl-group" id="gridSelectorGroup">
-      <span class="ctrl-label">網格(5個/行):</span>
+      <span class="ctrl-label">格仔(5個/行):</span>
       <button class="pill-btn" data-rows="1">1×5 (5)</button>
       <button class="pill-btn active" data-rows="2">2×5 (10)</button>
       <button class="pill-btn" data-rows="3">3×5 (15)</button>
@@ -401,15 +490,15 @@
     </div>
   </div>
 
-  <!-- 狀態與選項列 -->
+  <!-- 狀態與子選項列 -->
   <div class="sub-bar">
-    <span id="photoSourceInfo">圖庫：內建清晰圖案 (10) + 0 張自訂相片</span>
+    <span id="photoSourceInfo">圖庫：內建清晰圖案 (11) + 0 張自訂相片</span>
     <span id="modeSubControls"></span>
     <span class="stars-badge" id="starsDisplay">★ 星星: 0 | 第 1 關</span>
   </div>
 
   <!-- 題目提示橫幅 -->
-  <div class="prompt-banner" id="promptBanner">請從左至右、逐行找出目標！</div>
+  <div class="prompt-banner" id="promptBanner">頭不動、眼睛緊盯黑點由左至右穿過格仔！</div>
 
   <!-- 5個一行主舞台 -->
   <div class="stage-wrapper">
@@ -472,7 +561,6 @@
   </div>
 
 <script>
-// 清晰高對比內建圖案 (適合4歲幼兒視覺辨識)
 const BUILTIN_SVGS = {
   "乳牛": `<svg viewBox="0 0 120 120"><ellipse cx="24" cy="42" rx="16" ry="10" fill="#FFF" stroke="#222" stroke-width="4"/><ellipse cx="96" cy="42" rx="16" ry="10" fill="#FFF" stroke="#222" stroke-width="4"/><polygon points="34,32 42,10 50,28" fill="#FFD54F" stroke="#222" stroke-width="4"/><polygon points="86,32 78,10 70,28" fill="#FFD54F" stroke="#222" stroke-width="4"/><circle cx="60" cy="60" r="38" fill="#FFF" stroke="#222" stroke-width="4"/><circle cx="44" cy="42" r="12" fill="#222"/><ellipse cx="60" cy="76" rx="30" ry="20" fill="#F48FB1" stroke="#222" stroke-width="4"/><circle cx="48" cy="76" r="4" fill="#880E4F"/><circle cx="72" cy="76" r="4" fill="#880E4F"/><circle cx="46" cy="52" r="5" fill="#222"/><circle cx="74" cy="52" r="5" fill="#222"/></svg>`,
   "汽車": `<svg viewBox="0 0 120 120"><polygon points="28,58 40,30 80,30 92,58" fill="#E53935" stroke="#222" stroke-width="4"/><polygon points="36,56 44,36 58,36 58,56" fill="#B3E5FC" stroke="#222" stroke-width="2"/><polygon points="62,56 62,36 76,36 84,56" fill="#B3E5FC" stroke="#222" stroke-width="2"/><rect x="12" y="56" width="96" height="28" rx="8" fill="#F44336" stroke="#222" stroke-width="4"/><circle cx="34" cy="86" r="14" fill="#263238" stroke="#000" stroke-width="4"/><circle cx="34" cy="86" r="6" fill="#CFD8DC"/><circle cx="86" cy="86" r="14" fill="#263238" stroke="#000" stroke-width="4"/><circle cx="86" cy="86" r="6" fill="#CFD8DC"/></svg>`,
@@ -488,32 +576,41 @@ const BUILTIN_SVGS = {
 };
 
 const COLS = 5; // 固定 5 個為一行
-let gameMode = "tracking"; // "tracking" | "math" | "samesame" | "missing"
-let rows = 2;              // 預設 2x5 (10格)
+let gameMode = "blackdot"; // "blackdot" | "tracking" | "math" | "samesame" | "missing"
+let rows = 2;              // 預設 2x5 = 10 格
 let stars = 0;
 let roundNum = 1;
 let customPhotos = [];
 
-// 通用狀態
-let phase = "idle"; // "idle" | "viewing" | "curtain" | "guessing" | "celebrating"
+// 通用控制狀態
+let phase = "idle";
 let isPaused = false;
 let remainingMs = 0;
 let tickInterval = null;
 let curtainTimeout = null;
 let nextRoundTimeout = null;
+let dotAnimFrame = null;
 
-// 1. 眼球追視尋寶狀態
+// 0. 黑點穿格追視狀態
+let dotSpeed = "slow";        // "slow" | "medium" | "fast"
+let dotCatchMode = true;      // 黑點經過某些格仔時變紅閃爍，考驗專注抓捕
+let dotFlashCells = [];       // 會變紅閃爍的格仔索引
+let dotCaughtCells = [];
+let dotProgress = 0;          // 0.0 ~ totalCells (連續穿過每一格)
+let lastFrameTime = 0;
+
+// 1. 圖案順序尋寶狀態
 let trackingSlots = [];
 let trackingTarget = null;
-let trackingExpectedIndices = []; // 必須依照由左至右、由上至下順序找到的索引
+let trackingExpectedIndices = [];
 let trackingFoundIndices = [];
 let strictLeftToRight = true;
 
 // 2. 20以內加減數十格陣狀態
-let mathOp = "add"; // "add" | "sub" | "mix"
-let currentMathProblem = null; // { type: 'add'|'sub', a, b, ans, placedCount }
+let mathOp = "add";
+let currentMathProblem = null;
 
-// 3. 瞬間記憶狀態 (Same-Same & Missing-One)
+// 3 & 4. 瞬間記憶狀態
 let currentSlots = [];
 let pairIndices = [];
 let pairItem = null;
@@ -563,7 +660,7 @@ document.querySelectorAll("[data-mode]").forEach(btn => {
   });
 });
 
-// 行數切換按鈕 (5個為一行)
+// 行數切換按鈕 (固定 5 個為一行)
 document.querySelectorAll("[data-rows]").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll("[data-rows]").forEach(b => b.classList.remove("active"));
@@ -604,13 +701,21 @@ function clearTimers() {
   clearInterval(tickInterval);
   clearTimeout(curtainTimeout);
   clearTimeout(nextRoundTimeout);
+  if (dotAnimFrame) {
+    cancelAnimationFrame(dotAnimFrame);
+    dotAnimFrame = null;
+  }
 }
 
 function resumeGame() {
   if (!isPaused) return;
   isPaused = false;
   pauseOverlay.classList.add("hidden");
-  if (phase === "viewing") {
+  if (gameMode === "blackdot" && phase === "tracking_dot") {
+    lastFrameTime = performance.now();
+    dotAnimFrame = requestAnimationFrame(stepBlackDotAnimation);
+    restoreActivePrompt();
+  } else if (phase === "viewing") {
     startViewingCountdown(remainingMs);
   } else if (phase === "curtain") {
     runCurtainPhase();
@@ -620,12 +725,25 @@ function resumeGame() {
 }
 
 function syncModeUI() {
-  // 數學模式固定使用 4x5 = 20格十格陣；其他模式可自由選 1x5 ~ 4x5
   gridSelectorGroup.style.display = gameMode === "math" ? "none" : "flex";
   viewTimeGroup.style.display = (gameMode === "samesame" || gameMode === "missing") ? "flex" : "none";
   mathEquationBar.classList.toggle("hidden", gameMode !== "math");
 
-  if (gameMode === "tracking") {
+  if (gameMode === "blackdot") {
+    modeSubControls.innerHTML = `
+      <span>黑點速度：</span>
+      <button class="sub-pill-btn ${dotSpeed === "slow" ? "active" : ""}" onclick="setDotSpeed('slow')">🐢 慢速 (4歲推薦)</button>
+      <button class="sub-pill-btn ${dotSpeed === "medium" ? "active" : ""}" onclick="setDotSpeed('medium')">🐇 中速</button>
+      <button class="sub-pill-btn ${dotSpeed === "fast" ? "active" : ""}" onclick="setDotSpeed('fast')">🚀 快速</button>
+      <label style="cursor:pointer; display:inline-flex; align-items:center; gap:4px; margin-left:8px;">
+        <input type="checkbox" id="chkDotCatch" ${dotCatchMode ? "checked" : ""} />
+        黑點變紅時點擊抓捕
+      </label>`;
+    document.getElementById("chkDotCatch").addEventListener("change", e => {
+      dotCatchMode = e.target.checked;
+      generateNewPattern();
+    });
+  } else if (gameMode === "tracking") {
     modeSubControls.innerHTML = `
       <label style="cursor:pointer; display:flex; align-items:center; gap:5px;">
         <input type="checkbox" id="chkStrictOrder" ${strictLeftToRight ? "checked" : ""} />
@@ -637,9 +755,9 @@ function syncModeUI() {
   } else if (gameMode === "math") {
     modeSubControls.innerHTML = `
       <span>十格陣練習：</span>
-      <button class="math-op-btn ${mathOp === "add" ? "active" : ""}" onclick="setMathOp('add')">➕ 20內加法 (湊十)</button>
-      <button class="math-op-btn ${mathOp === "sub" ? "active" : ""}" onclick="setMathOp('sub')">➖ 20內減法 (破十)</button>
-      <button class="math-op-btn ${mathOp === "mix" ? "active" : ""}" onclick="setMathOp('mix')">🔀 加減混合</button>`;
+      <button class="sub-pill-btn ${mathOp === "add" ? "active" : ""}" onclick="setMathOp('add')">➕ 20內加法 (湊十)</button>
+      <button class="sub-pill-btn ${mathOp === "sub" ? "active" : ""}" onclick="setMathOp('sub')">➖ 20內減法 (破十)</button>
+      <button class="sub-pill-btn ${mathOp === "mix" ? "active" : ""}" onclick="setMathOp('mix')">🔀 加減混合</button>`;
   } else if (gameMode === "samesame") {
     modeSubControls.innerHTML = `
       <label style="cursor:pointer; display:flex; align-items:center; gap:5px;">
@@ -652,6 +770,11 @@ function syncModeUI() {
   } else {
     modeSubControls.innerHTML = `<span>看清楚所有格子，找出哪一個不見了！</span>`;
   }
+}
+
+function setDotSpeed(spd) {
+  dotSpeed = spd;
+  syncModeUI();
 }
 
 function setMathOp(op) {
@@ -694,7 +817,9 @@ function generateNewPattern() {
   curtainOverlay.classList.add("hidden");
   choicesArea.innerHTML = "";
 
-  if (gameMode === "tracking") {
+  if (gameMode === "blackdot") {
+    setupBlackDotProblem();
+  } else if (gameMode === "tracking") {
     setupTrackingProblem();
   } else if (gameMode === "math") {
     setupMathProblem();
@@ -710,7 +835,11 @@ function replaySamePattern() {
   curtainOverlay.classList.add("hidden");
   choicesArea.innerHTML = "";
 
-  if (gameMode === "tracking") {
+  if (gameMode === "blackdot") {
+    dotCaughtCells = [];
+    dotProgress = 0;
+    startBlackDotRun();
+  } else if (gameMode === "tracking") {
     if (trackingSlots.length === 0) return generateNewPattern();
     trackingFoundIndices = [];
     phase = "guessing";
@@ -729,7 +858,15 @@ function replaySamePattern() {
 }
 
 function restoreActivePrompt() {
-  if (gameMode === "tracking") {
+  if (gameMode === "blackdot") {
+    promptBanner.style.color = "#1565C0";
+    if (dotCatchMode) {
+      const rem = dotFlashCells.length - dotCaughtCells.length;
+      promptBanner.textContent = `頭不動、眼睛緊盯黑點穿過格仔！看到黑點變紅就點一下（還差 ${rem} 次）`;
+    } else {
+      promptBanner.textContent = `頭不動！請用眼睛緊盯黑點由左至右、從上到下穿過每一格！`;
+    }
+  } else if (gameMode === "tracking") {
     const leftCount = trackingExpectedIndices.length - trackingFoundIndices.length;
     promptBanner.style.color = "#1565C0";
     promptBanner.innerHTML = `綠點開始 ➔ 紅點結束！請由左至右找出全部 <span class="target-badge">${renderItemVisual(trackingTarget)} ${trackingTarget.name}</span>（還差 ${leftCount} 個）`;
@@ -759,16 +896,174 @@ function restoreActivePrompt() {
 }
 
 // ============================================================================
-// 模式 1：眼球追視尋寶 (Michigan Tracking 由左至右訓練)
+// 模式 0：黑點由左至右、上到下穿過格仔（平滑眼球追視訓練）
+// ============================================================================
+function setupBlackDotProblem() {
+  const totalCells = rows * COLS;
+  // 每行隨機挑 1 個格仔作為「黑點變紅閃爍抓捕點」（避開第1格讓孩子有準備時間）
+  dotFlashCells = [];
+  if (dotCatchMode) {
+    for (let r = 0; r < rows; r++) {
+      const minCol = r === 0 ? 1 : 0;
+      const chosenCol = minCol + Math.floor(Math.random() * (COLS - minCol));
+      dotFlashCells.push(r * COLS + chosenCol);
+    }
+  }
+  dotCaughtCells = [];
+  dotProgress = 0;
+  startBlackDotRun();
+}
+
+function startBlackDotRun() {
+  renderBlackDotGrid();
+  phase = "tracking_dot";
+  restoreActivePrompt();
+  lastFrameTime = performance.now();
+  dotAnimFrame = requestAnimationFrame(stepBlackDotAnimation);
+}
+
+function renderBlackDotGrid() {
+  let html = `<div class="dot-track-stage" id="dotTrackStage" onclick="handleBlackDotTap()">`;
+  for (let r = 0; r < rows; r++) {
+    html += `<div class="dot-row-wrap row-tint-${r % 4}">`;
+    html += `<div class="anchor-dot dot-start" title="起點">▶</div>`;
+    html += `<div class="dot-row-cells">`;
+    for (let c = 0; c < COLS; c++) {
+      const idx = r * COLS + c;
+      const isCaught = dotCaughtCells.includes(idx);
+      html += `
+        <div class="track-box ${isCaught ? "caught-box" : ""}" id="trackBox_${idx}">
+          <span class="track-box-num">${r + 1}-${c + 1}</span>
+          ${isCaught ? `<span style="color:#00C853; font-size:24px; font-weight:bold;">✓</span>` : ""}
+        </div>`;
+    }
+    html += `</div>`;
+    html += `<div class="anchor-dot dot-end" title="換下一行">↓</div>`;
+    html += `</div>`;
+  }
+  html += `<div class="moving-black-dot" id="movingBlackDot"></div>`;
+  html += `</div>`;
+  boardContainer.innerHTML = html;
+  positionBlackDotOnBoard(0);
+}
+
+function positionBlackDotOnBoard(progress) {
+  const stage = document.getElementById("dotTrackStage");
+  const dotEl = document.getElementById("movingBlackDot");
+  if (!stage || !dotEl) return;
+
+  const totalCells = rows * COLS;
+  const clamped = Math.max(0, Math.min(totalCells - 0.001, progress));
+  const currentIdx = Math.floor(clamped);
+  const frac = clamped - currentIdx; // 0.0 ~ 1.0 在當前這一格內的進度
+  const row = Math.floor(currentIdx / COLS);
+  const col = currentIdx % COLS;
+
+  // 高亮黑點目前正在穿過的那一格
+  document.querySelectorAll(".track-box").forEach((el, i) => {
+    el.classList.toggle("active-box", i === currentIdx);
+  });
+
+  // 判斷黑點是否正在閃爍目標格中
+  const isFlashing = dotCatchMode && dotFlashCells.includes(currentIdx) && !dotCaughtCells.includes(currentIdx);
+  dotEl.classList.toggle("flash-target", isFlashing);
+
+  const stageRect = stage.getBoundingClientRect();
+  const boxEl = document.getElementById(`trackBox_${currentIdx}`);
+  if (!boxEl) return;
+  const boxRect = boxEl.getBoundingClientRect();
+
+  // 計算黑點穿過格仔的精準座標（從該格左邊緣穿過中心走到右邊緣）
+  const startX = boxRect.left - stageRect.left;
+  const endX = boxRect.right - stageRect.left;
+  const centerY = (boxRect.top + boxRect.bottom) / 2 - stageRect.top;
+
+  // 若在該行最後一格的最後 20% 進度，平滑過渡換行至下一行最左邊
+  let x = startX + (endX - startX) * frac;
+  let y = centerY;
+
+  if (col === COLS - 1 && row < rows - 1 && frac > 0.78) {
+    const nextBox = document.getElementById(`trackBox_${(row + 1) * COLS}`);
+    if (nextBox) {
+      const nextRect = nextBox.getBoundingClientRect();
+      const t = (frac - 0.78) / 0.22; // 0 -> 1 換行過渡
+      const targetX = nextRect.left - stageRect.left;
+      const targetY = (nextRect.top + nextRect.bottom) / 2 - stageRect.top;
+      x = endX + (targetX - endX) * t;
+      y = centerY + (targetY - centerY) * t;
+    }
+  }
+
+  dotEl.style.left = `${x}px`;
+  dotEl.style.top = `${y}px`;
+}
+
+function stepBlackDotAnimation(now) {
+  if (isPaused || phase !== "tracking_dot") return;
+  const dt = (now - lastFrameTime) / 1000;
+  lastFrameTime = now;
+
+  // 每秒穿過的格數（慢速約 1.15 秒走一格，最適合 4 歲幼兒穩定追視）
+  const cellsPerSec = dotSpeed === "slow" ? 0.85 : (dotSpeed === "medium" ? 1.45 : 2.3);
+  dotProgress += dt * cellsPerSec;
+
+  const totalCells = rows * COLS;
+  if (dotProgress >= totalCells) {
+    positionBlackDotOnBoard(totalCells - 0.01);
+    finishBlackDotRun();
+    return;
+  }
+
+  positionBlackDotOnBoard(dotProgress);
+  dotAnimFrame = requestAnimationFrame(stepBlackDotAnimation);
+}
+
+function handleBlackDotTap() {
+  if (phase !== "tracking_dot" || isPaused || !dotCatchMode) return;
+  const currentIdx = Math.floor(dotProgress);
+  // 允許一點反應緩衝（目前這格或剛離開的前一格）
+  const matchIdx = [currentIdx, currentIdx - 1].find(
+    i => dotFlashCells.includes(i) && !dotCaughtCells.includes(i)
+  );
+
+  if (matchIdx !== undefined) {
+    dotCaughtCells.push(matchIdx);
+    const box = document.getElementById(`trackBox_${matchIdx}`);
+    if (box) {
+      box.classList.add("caught-box");
+      box.innerHTML += `<span style="color:#00C853; font-size:24px; font-weight:bold;">✓</span>`;
+    }
+    restoreActivePrompt();
+  }
+}
+
+function finishBlackDotRun() {
+  phase = "celebrating";
+  stars += 1;
+  roundNum += 1;
+  starsDisplay.textContent = `★ 星星: ${stars} | 第 ${roundNum} 關`;
+  promptBanner.style.color = "#2E7D32";
+
+  if (dotCatchMode) {
+    promptBanner.textContent = `完成追視！抓到了 ${dotCaughtCells.length}/${dotFlashCells.length} 次變色黑點！★`;
+  } else {
+    promptBanner.textContent = `太棒了！眼睛從左到右、從上到下跟得超穩！★`;
+  }
+
+  nextRoundTimeout = setTimeout(() => {
+    if (!isPaused) generateNewPattern();
+  }, 2000);
+}
+
+// ============================================================================
+// 模式 1：圖案順序尋寶 (Michigan Tracking 由左至右訓練)
 // ============================================================================
 function setupTrackingProblem() {
-  const effectiveRows = Math.max(2, rows); // 至少2行才有換行追視訓練
-  const totalCells = effectiveRows * COLS;
+  const effectiveRows = Math.max(2, rows);
   const pool = shuffle(getPool());
   trackingTarget = pool[0];
   const distractors = pool.slice(1, 6);
 
-  // 每行安排 1~2 個目標物，確保小朋友每一行都要從左掃描到右
   trackingSlots = [];
   trackingExpectedIndices = [];
   for (let r = 0; r < effectiveRows; r++) {
@@ -844,7 +1139,6 @@ function handleTrackingTap(idx) {
     return;
   }
 
-  // 嚴格防跳字／跳行檢查
   if (strictLeftToRight && idx !== nextExpectedIdx) {
     const expRow = Math.floor(nextExpectedIdx / COLS) + 1;
     const tapRow = Math.floor(idx / COLS) + 1;
@@ -883,14 +1177,12 @@ function setupMathProblem() {
   let a, b, ans;
 
   if (type === "add") {
-    // 設計 20 以內加法（優先出 6~9 + 3~8 讓孩子練習「湊滿10」）
-    a = Math.floor(Math.random() * 6) + 5; // 5 ~ 10
-    b = Math.floor(Math.random() * (19 - a)) + 2; // 確保 a + b <= 20
+    a = Math.floor(Math.random() * 6) + 5;
+    b = Math.floor(Math.random() * (19 - a)) + 2;
     ans = a + b;
   } else {
-    // 設計 20 以內減法（11~18 減 3~8，練習先減掉第3行零頭、再從滿行減）
-    a = Math.floor(Math.random() * 8) + 11; // 11 ~ 18
-    b = Math.floor(Math.random() * 7) + 2;  // 2 ~ 8
+    a = Math.floor(Math.random() * 8) + 11;
+    b = Math.floor(Math.random() * 7) + 2;
     ans = a - b;
   }
 
@@ -915,10 +1207,8 @@ function renderMathBoard() {
     <span style="font-size:14px; color:#546E7A; font-weight:normal;">（每行5格，兩行=10格）</span>
   `;
 
-  // 建立 4行 × 5格 = 20格
   let html = `<div class="grid-5">`;
   for (let i = 0; i < 20; i++) {
-    // 第10格後加入明顯的「滿10分隔線」
     if (i === 10) {
       html += `<div class="ten-frame-divider" title="上面兩行滿了就是 10！"></div>`;
     }
@@ -928,29 +1218,24 @@ function renderMathBoard() {
 
     if (p.type === "add") {
       if (i < p.a) {
-        // 原有的紅蘋果
         cls += " highlight";
         cellHtml += `${BUILTIN_SVGS["紅蘋果"]}<div class="cell-label">原本 ${i + 1}</div>`;
       } else if (i < p.a + p.placedCount) {
-        // 孩子點進去的青蘋果（湊十視覺區分）
         cls += " selected";
         cellHtml += `${BUILTIN_SVGS["青蘋果"]}<div class="cell-label">+${i - p.a + 1}</div>`;
       } else if (i < p.a + p.b) {
-        // 提示孩子可以點擊放進去的空格
         cls += " math-slot-active-hint";
         cellHtml += `<div style="font-size:24px; color:#FFB300; font-weight:bold;">+</div>`;
       } else {
         cls += " math-slot-empty";
       }
     } else {
-      // 減法模式：原本有 p.a 個蘋果，從最後面開始拿走 p.placedCount 個
       const remainingApples = p.a - p.placedCount;
       if (i < remainingApples) {
         const isNextToRemove = (i === remainingApples - 1) && (p.placedCount < p.b);
         cls += isNextToRemove ? " highlight math-slot-active-hint" : " highlight";
         cellHtml += `${BUILTIN_SVGS["紅蘋果"]}<div class="cell-label">${i + 1}</div>`;
       } else if (i < p.a) {
-        // 已經被拿走的蘋果（顯示虛線框）
         cls += " missing";
         cellHtml += `<div style="font-size:22px; color:#E53935; font-weight:bold;">✕</div>`;
       } else {
@@ -975,7 +1260,6 @@ function handleMathGridTap(idx) {
       restoreActivePrompt();
     }
   } else {
-    // 減法：點任何一個還在的蘋果（或從後面拿走）都算拿走1個
     if (p.placedCount < p.b && idx < p.a - p.placedCount) {
       p.placedCount += 1;
       renderMathBoard();
@@ -1018,7 +1302,6 @@ function handleMathAnswerTap(chosenNum, cardEl) {
   const p = currentMathProblem;
 
   if (chosenNum === p.ans) {
-    // 若孩子還沒把蘋果全擺完，自動幫他補齊視覺畫面再慶祝
     p.placedCount = p.b;
     phase = "celebrating";
     stars += 1;
@@ -1386,7 +1669,7 @@ function fileToBase64(file) {
   });
 }
 
-// 啟動預設模式
+// 啟動預設模式（黑點穿格追視）
 syncModeUI();
 generateNewPattern();
 </script>
